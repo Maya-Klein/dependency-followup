@@ -1,0 +1,6 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "deploy": {
+    "startCommand": "python -m scripts.seed && gunicorn --timeout 180 --workers 1 --threads 4 'app.web:create_app()'"
+  }
+}
