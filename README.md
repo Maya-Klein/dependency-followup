@@ -214,7 +214,7 @@ echo "SECRET_KEY=$(.venv/bin/python -c 'import secrets; print(secrets.token_hex(
 
 הבדיקות לא צריכות קובץ `.env`: הן מגדירות לעצמן `SECRET_KEY`.
 
-`pip-audit` הורץ על `requirements.txt` ב-19.10, ב-21.10 וב-9.11.2026 (אחרי הוספת `anthropic`), ולא נמצאו פרצות ידועות. כדאי להריץ אותו שוב בכל פעם שמוסיפים תלות.
+`pip-audit` הורץ על `requirements.txt` ב-19.10, ב-21.10, ב-9.11.2026 (אחרי הוספת `anthropic`) וב-30.11.2026 (אחרי הוספת `gunicorn`), ולא נמצאו פרצות ידועות. כדאי להריץ אותו שוב בכל פעם שמוסיפים תלות.
 
 ## דרגות הדחיפות
 

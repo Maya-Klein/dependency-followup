@@ -214,7 +214,7 @@ The tests cover the boundary values of the levels, month and year transitions, t
 
 The tests do not need a `.env` file: they set their own `SECRET_KEY`.
 
-`pip-audit` was run on `requirements.txt` on 19.10, 21.10 and 9.11.2026 (after adding `anthropic`), and found no known vulnerabilities. It is worth running again whenever a dependency is added.
+`pip-audit` was run on `requirements.txt` on 19.10, 21.10, 9.11.2026 (after adding `anthropic`) and 30.11.2026 (after adding `gunicorn`), and found no known vulnerabilities. It is worth running again whenever a dependency is added.
 
 ## Urgency levels
 
