@@ -28,7 +28,7 @@
 | לא עורכים את `scripts/topic7/` | נושא הבחינה של ההערכה, נעול | settings deny (`Edit`) |
 | אין `git push` בכוח (בכל צורה) | דורס היסטוריה ב-GitHub | settings deny, וגם hook גלובלי: `block_dangerous.py` |
 | אין `git reset --hard` | מוחק עבודה שלא נשמרה | settings deny, וגם hook גלובלי: `block_dangerous.py` |
-| `git push` | סוף PR: עוצרים ומחכים ל"המשך". ב-PR שמשנה קוד, לפני כן Claude מבקש מהמשתמשת להקליד `/security-review`, ולא מריץ סקירה במקומה (כלל 25). `/security-review` רצה דרך תת-סוכן. Claude מעביר לו את נוסח הפקודה כמו שהוא, ומציג למשתמשת את הפרומפט שהעביר. אם הפרומפט קוצר, הסקירה לא נחשבת. | settings ask ל-`git push`, ו-`CLAUDE.md`. הבקשה להקליד את הפקודה נמצאת ב-`CLAUDE.md` בלבד |
+| `git push` | סוף PR: עוצרים ומחכים ל"המשך". ב-PR שמשנה קוד, לפני כן Claude מבקש מהמשתמשת להקליד `/security-review`, ולא מריץ סקירה במקומה (כלל 25). `/security-review`: Claude מבצע את שלבי הפקודה בעצמו. לתת-סוכן של שלב 1 הוא מעביר את נוסח הפקודה עד `START ANALYSIS:` כמו שהוא, יחד עם הנתיב ל-diff, בלי קיצור, ומציג למשתמשת את הפרומפט המלא. אם הפרומפט קוצר, הסקירה לא נחשבת. | settings ask ל-`git push`, ו-`CLAUDE.md`. הבקשה להקליד את הפקודה נמצאת ב-`CLAUDE.md` בלבד |
 | `gh pr merge` | מיזוג רק באישור מפורש (כלל 21) | settings ask, ו-`CLAUDE.md` |
 | הרצה של `eval_topics.py` | קורא ל-API ועולה כסף | settings ask |
 | פקודות `railway` | משנות את האתר הפרוס, ויכולות לעלות כסף | settings ask |
