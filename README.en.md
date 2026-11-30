@@ -117,6 +117,8 @@ The comparison is based on the tools' documentation only (monday.com was checked
 **In the data:**
 - An update is not edited, on purpose, so that the history does not change without it being visible. A wrong update can be deleted, after a confirmation. The deletion is not recorded anywhere, so it is final. Logging deletions is on the "later" list.
 - There is no tool that updates the data structure between versions (migrations). After a change to the structure, such as adding a field, you need to delete the local data file (`data/app.db`) and start over.
+- On the deployed site the data is reset on every deployment or restart, and the sample data is loaded again. What a user saves on the site is not kept.
+- The deployed site has no password: anyone with the link can view, add and delete. Do not enter real information in it.
 
 ## Project status
 
@@ -131,7 +133,7 @@ The project is built in small stages, following the plan in [`docs/plan.md`](doc
 
 **Next:**
 6. Connecting the analysis to the topic page and saving the analyses.
-7. Deployment to a server (Railway), with a password and sample data.
+7. Deployment to a server (Railway), with sample data.
 8. Open/closed status and a milestone.
 9. A set of scenarios to load into the app (`scripts/seed.py`), and an overall check.
 10. An accessibility check.
@@ -140,7 +142,7 @@ The project is built in small stages, following the plan in [`docs/plan.md`](doc
 
 Tested with Python 3.14.7 on Windows 11. Other Python versions, as well as Linux and macOS, were not tested.
 
-The dependencies in `requirements.txt`: `flask`, `sqlalchemy`, `flask-wtf` (CSRF protection), `python-dotenv` (loading `.env`), `anthropic` (the call to the model in the analysis), `tzdata` (Windows has no built-in time zone database) and `pytest`.
+The dependencies in `requirements.txt`: `flask`, `sqlalchemy`, `flask-wtf` (CSRF protection), `python-dotenv` (loading `.env`), `anthropic` (the call to the model in the analysis), `tzdata` (Windows has no built-in time zone database), `gunicorn` (the server of the deployed site, does not run on Windows) and `pytest`.
 
 **Windows (PowerShell):**
 
@@ -190,6 +192,14 @@ The app is available at http://127.0.0.1:5000. The DB file is stored in `data/ap
 
 The runs are saved in `scripts/topicN/eval/`.
 
+## Deployment
+
+The site is meant for Railway: one service connected to the `main` branch. The start command is in `railpack.json`: first loading the sample data (`python -m scripts.seed`), then `gunicorn` with a 180-second timeout. The Python version is set in `.python-version`.
+
+The environment variables to set in Railway:
+- `SECRET_KEY`
+- `SEED_DEMO_DATA` (the value `1`)
+
 ## Tests
 
 ```
@@ -204,7 +214,7 @@ The tests cover the boundary values of the levels, month and year transitions, t
 
 The tests do not need a `.env` file: they set their own `SECRET_KEY`.
 
-`pip-audit` was run on `requirements.txt` on 19.10, 21.10 and 9.11.2026 (after adding `anthropic`), and found no known vulnerabilities. It is worth running again whenever a dependency is added.
+`pip-audit` was run on `requirements.txt` on 19.10, 21.10, 9.11.2026 (after adding `anthropic`) and 30.11.2026 (after adding `gunicorn`), and found no known vulnerabilities. It is worth running again whenever a dependency is added.
 
 ## Urgency levels
 
