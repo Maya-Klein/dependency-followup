@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
 
+from app.core.analysis import strip_direction_controls
 from app.storage.db import DEFAULT_DATABASE_URL, get_engine
 
 csrf = CSRFProtect()
@@ -20,6 +21,11 @@ SECURITY_HEADERS = {
 def add_security_headers(response):
     response.headers.update(SECURITY_HEADERS)
     return response
+
+
+def clean_bidi(text):
+    """For display only: text without the characters that reverse its direction. The stored text keeps them."""
+    return strip_direction_controls(text)[0]
 
 
 def create_app(database_url=None):
@@ -39,6 +45,7 @@ def create_app(database_url=None):
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     csrf.init_app(app)
     app.after_request(add_security_headers)
+    app.add_template_filter(clean_bidi)
 
     from app.web.routes import bp
 

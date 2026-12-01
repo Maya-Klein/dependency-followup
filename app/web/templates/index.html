@@ -7,7 +7,7 @@
   <ul class="topics">
     {% for t in items %}
     <li class="level-{{ t.level }}">
-      <a class="title" href="{{ url_for('main.detail', topic_id=t.id) }}">{{ t.title }}</a>
+      <a class="title" href="{{ url_for('main.detail', topic_id=t.id) }}">{{ t.title|clean_bidi }}</a>
       <div class="meta">
         <bdi class="due">{{ t.due_date.strftime('%d/%m/%Y') }}</bdi>
         {% if t.show_days %}<bdi class="days">{{ t.days_text }}</bdi>{% endif %}

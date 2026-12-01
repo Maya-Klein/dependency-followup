@@ -1,9 +1,40 @@
-"""How a saved analysis is ordered, counted and checked for age. Pure functions, no AI."""
+"""How a saved analysis is ordered, counted, labelled and checked for age. Pure functions, no AI."""
 
-from app.core.analysis import CONFIRMED, MISSING, NO_LONGER_REQUIRED, PROCEEDING, REPORTED_DONE
+from app.core.analysis import (
+    COMMITMENT,
+    CONFIRMED,
+    DECISION,
+    MISSING,
+    NO_LONGER_REQUIRED,
+    OPINION,
+    OTHER,
+    OURS,
+    PROCEEDING,
+    REPORTED,
+    REPORTED_DONE,
+    UNCLEAR,
+    WRITTEN,
+)
 
 # What needs attention comes first
 STATE_ORDER = (MISSING, PROCEEDING, REPORTED_DONE, CONFIRMED, NO_LONGER_REQUIRED)
+
+# (one, several) for the count line
+COUNT_LABELS = {
+    MISSING: ("חסר", "חסרים"),
+    PROCEEDING: ("הוחלט להתקדם בלי אישור מלא", "הוחלט להתקדם בלי אישור מלא"),
+    REPORTED_DONE: ("בוצע לפי דיווח", "בוצעו לפי דיווח"),
+    CONFIRMED: ("מאושר בכתב", "מאושרים בכתב"),
+    NO_LONGER_REQUIRED: ("לא נדרש עוד", "לא נדרשים עוד"),
+}
+TAG_LABELS = {
+    WRITTEN: "בכתב",
+    REPORTED: "דיווח",
+    OPINION: "חוות דעת",
+    COMMITMENT: "התחייבות",
+    DECISION: "החלטה",
+}
+WHO_LABELS = {OURS: "הצד שלנו", OTHER: "הצד השני", UNCLEAR: "לא ברור"}
 
 
 def sort_rows(items):

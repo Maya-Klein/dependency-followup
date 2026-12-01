@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}{{ topic.title }} · מעקב תלויות{% endblock %}
+{% block title %}{{ topic.title|clean_bidi }} · מעקב תלויות{% endblock %}
 {% block main_attrs %} class="narrow"{% endblock %}
 {% block content %}
 <a class="back" href="{{ url_for('main.index') }}">&rarr; חזרה לרשימה</a>
 
 <section class="card detail level-{{ topic.level }}">
-  <h1 class="detail-title">{{ topic.title }}</h1>
+  <h1 class="detail-title">{{ topic.title|clean_bidi }}</h1>
   <div class="meta">
     <span class="pill">
       {%- if topic.level == 'today' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -23,7 +23,7 @@
 
 <section class="card">
   <h2 class="card-title">התוצאה הנדרשת</h2>
-  <p class="outcome">{{ topic.required_outcome }}</p>
+  <p class="outcome">{{ topic.required_outcome|clean_bidi }}</p>
 </section>
 
 <section class="updates-section" id="updates">
@@ -42,8 +42,9 @@
         {% endfor %}
       </fieldset>
       <label>תוכן העדכון
-        <textarea name="content" rows="5">{{ form.content }}</textarea>
+        <textarea name="content" rows="5" aria-describedby="content-hint">{{ form.content }}</textarea>
       </label>
+      <p class="hint" id="content-hint">בהדבקת התכתבות אפשר לכלול את השרשור כולו, גם אם חלק ממנו כבר נשמר בעדכון קודם.</p>
       <label>תאריך העדכון
         <input type="date" name="entry_date" value="{{ form.entry }}" max="{{ today.isoformat() }}">
       </label>
@@ -57,7 +58,7 @@
   {% if updates %}
   <ol class="updates">
     {% for u in updates %}
-    <li class="update{% if u.kind == THREAD %} thread{% endif %}">
+    <li class="update{% if u.kind == THREAD %} thread{% endif %}" id="update-{{ u.id }}">
       <div class="update-meta">
         <bdi class="update-date">{{ u.entry_date.strftime('%d.%m.%Y') }}</bdi>
         {% if u.kind == USER_SUMMARY %}<span class="update-kind">סיכום</span>{% endif %}
@@ -69,13 +70,13 @@
       <div class="update-body fold">
         <input type="checkbox" class="fold-toggle" id="fold-{{ u.id }}" aria-label="הצגת הטקסט המלא">
         <label class="fold-label collapse collapse-top" for="fold-{{ u.id }}">הצגה מקוצרת</label>
-        <p class="update-text excerpt">{{ u.excerpt }}</p>
-        <p class="update-text full">{{ u.content }}</p>
+        <p class="update-text excerpt">{{ u.excerpt|clean_bidi }}</p>
+        <p class="update-text full">{{ u.content|clean_bidi }}</p>
         <label class="fold-label expand" for="fold-{{ u.id }}">הצגת הטקסט המלא</label>
         <label class="fold-label collapse collapse-bottom" for="fold-{{ u.id }}">הצגה מקוצרת</label>
       </div>
       {% else %}
-      <p class="update-text update-body">{{ u.content }}</p>
+      <p class="update-text update-body">{{ u.content|clean_bidi }}</p>
       {% endif %}
     </li>
     {% endfor %}
@@ -84,4 +85,6 @@
   <p class="empty">אין עדכונים עדיין.</p>
   {% endif %}
 </section>
+
+{% if analysis %}{% include "_analysis.html" %}{% endif %}
 {% endblock %}

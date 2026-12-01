@@ -14,7 +14,7 @@
       <bdi class="update-date">{{ update.entry_date.strftime('%d.%m.%Y') }}</bdi>
       <span class="update-kind">{{ kind_label }}</span>
     </div>
-    <p class="update-text update-body">{{ excerpt or update.content }}</p>
+    <p class="update-text update-body">{{ (excerpt or update.content)|clean_bidi }}</p>
   </div>
   <div class="form-actions">
     <button type="submit" class="btn-danger">כן, למחוק את העדכון</button>

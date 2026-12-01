@@ -123,6 +123,49 @@ fieldset.radios { display: grid; gap: 0; margin: 0; padding: 0; border: 0; min-w
 .fold-toggle:checked ~ .collapse { display: block; }
 .fold-toggle:checked ~ .excerpt, .fold-toggle:checked ~ .expand { display: none; }
 
+.hint { margin: -6px 0 0; font-size: 14px; color: var(--muted); }
+
+/* The update reached by "לעדכון" is marked, and a folded one is shown in full */
+.update { scroll-margin-top: 16px; }
+.update:target { background: #FFF8DB; box-shadow: inset 0 0 0 2px #E0B400; }
+.update:target .fold .full { display: block; }
+.update:target .fold .excerpt, .update:target .fold .fold-label { display: none; }
+
+/* Saved analysis: counts, notices, rows by state (closed quotes), then what could not be assessed */
+.analysis { display: grid; gap: 12px; margin-top: 32px; }
+.analysis p, .analysis h3, .analysis ul, .analysis blockquote { margin: 0; }
+.analysis ul { list-style: none; padding: 0; }
+.analysed-on, .counts { font-size: 14px; color: var(--muted); }
+.count { white-space: nowrap; }
+.count-missing { font-weight: 600; color: var(--ink); }
+.notice { display: grid; gap: 6px; justify-items: start; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); border-inline-start: 3px solid var(--muted); background: var(--card); }
+p.notice { display: block; }
+.analysis .notice { overflow-wrap: anywhere; }
+.warning, .analysis .warning { border-inline-start-color: #EF6C00; background: #FFF8F0; }
+.rows { display: grid; gap: 12px; }
+.row, .not-assessable { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow-wrap: anywhere; }
+.row-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.row-title { flex: 1 1 10rem; font-size: 17px; font-weight: 600; unicode-bidi: plaintext; }
+/* A state label never breaks inside a word; a long one wraps between words */
+.state, .tag, .unverified { display: inline-block; padding: 1px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; font-weight: 500; background: var(--bg); overflow-wrap: normal; }
+.state-missing .state { border-color: #F2B8B8; background: #FDECEC; color: #9B1C1C; }
+.state-proceeding_without_full_confirmation .state { border-color: #FFD28A; background: #FFF1D6; color: #6B3E00; }
+.state-confirmed_in_writing .state { border-color: #A5D6A7; background: #E8F5E9; color: #1B5E20; }
+.unverified { border-color: var(--err); background: var(--err-bg); color: #9B1C1C; }
+.row-missing { padding: 8px 12px; border-radius: 8px; background: var(--bg); }
+.row-note { font-size: 14px; color: var(--muted); }
+.quotes summary, .notice summary { cursor: pointer; min-height: 32px; font-size: 14px; font-weight: 600; }
+.quotes ul { display: grid; gap: 8px; margin-top: 4px; }
+.finding { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.finding-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; color: var(--muted); }
+.finding-meta .tag { background: var(--card); color: var(--ink); }
+.to-update { color: var(--ink); font-weight: 500; }
+.finding-meta .to-update { margin-inline-start: auto; }
+.finding-note { font-size: 14px; color: var(--muted); unicode-bidi: plaintext; }
+.quote { padding-inline-start: 10px; border-inline-start: 2px solid var(--field); white-space: pre-wrap; unicode-bidi: plaintext; }
+.not-assessable { border-color: #F3DFA0; background: #FFFBEA; }
+.not-assessable p { unicode-bidi: plaintext; }
+
 @media (min-width: 900px) {
   main { max-width: 68rem; padding-top: 40px; }
   .layout { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; gap: 32px; }
