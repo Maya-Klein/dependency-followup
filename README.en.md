@@ -24,8 +24,8 @@ A web app in Hebrew (right to left), suited to mobile and desktop. Python, Flask
 
 **Planned later in the project:**
 - Connecting the analysis to the topic page and saving the analyses (stage 6).
-- Open/closed status for a topic (stage 8).
-- Deployment to a server, with a password and sample data. Until then the tool runs on the local machine, for one user and with no login.
+- Open/closed status for a topic (stage 7).
+- A password login for the deployed site. It will be decided when the analysis goes up to the site.
 
 Ideas outside the MVP, such as a direct connection to email, multiple users or calculation by working days, are collected in the "בהמשך" (later) section of [`docs/plan.md`](docs/plan.md) (in Hebrew).
 
@@ -117,7 +117,7 @@ The comparison is based on the tools' documentation only (monday.com was checked
 **In the data:**
 - An update is not edited, on purpose, so that the history does not change without it being visible. A wrong update can be deleted, after a confirmation. The deletion is not recorded anywhere, so it is final. Logging deletions is on the "later" list.
 - There is no tool that updates the data structure between versions (migrations). After a change to the structure, such as adding a field, you need to delete the local data file (`data/app.db`) and start over.
-- On the deployed site the data is reset on every deployment or restart, and the sample data is loaded again. What a user saves on the site is not kept.
+- On the deployed site the data is reset on every new deployment (every merge into `main`). On a restart it may be kept, but this is not guaranteed.
 - The deployed site has no password: anyone with the link can view, add and delete. Do not enter real information in it.
 
 ## Project status
@@ -131,12 +131,14 @@ The project is built in small stages, following the plan in [`docs/plan.md`](doc
 4. A dated update history: pasted correspondence or a conversation summary.
 5. The AI analysis of the updates, isolated and still with no UI, with tests in code and an evaluation (see "Evaluating the analysis").
 
+A basic deployment to a server (Railway), with sample data, is also done (see "Deployment"). It was moved ahead of stage 6.
+
 **Next:**
+
 6. Connecting the analysis to the topic page and saving the analyses.
-7. Deployment to a server (Railway), with sample data.
-8. Open/closed status and a milestone.
-9. A set of scenarios to load into the app (`scripts/seed.py`), and an overall check.
-10. An accessibility check.
+7. Open/closed status and a milestone.
+8. A set of scenarios to load into the app (`scripts/seed.py`), and an overall check.
+9. An accessibility check.
 
 ## Installation
 
@@ -194,7 +196,9 @@ The runs are saved in `scripts/topicN/eval/`.
 
 ## Deployment
 
-The site is meant for Railway: one service connected to the `main` branch. The start command is in `railpack.json`: first loading the sample data (`python -m scripts.seed`), then `gunicorn` with a 180-second timeout. The Python version is set in `.python-version`.
+The site: https://dependency-followup-production.up.railway.app
+
+It runs on Railway: one service connected to the `main` branch. The start command is in `railpack.json`: first loading the sample data (`python -m scripts.seed`), then `gunicorn` with a 180-second timeout. The Python version is set in `.python-version`.
 
 The environment variables to set in Railway:
 - `SECRET_KEY`
