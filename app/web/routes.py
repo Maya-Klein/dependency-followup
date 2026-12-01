@@ -3,6 +3,15 @@ from datetime import date
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 from flask_wtf.csrf import CSRFError
 
+from app.core.analysis import MISSING, STATE_LABELS
+from app.core.analysis_view import (
+    COUNT_LABELS,
+    TAG_LABELS,
+    WHO_LABELS,
+    is_stale,
+    sort_rows,
+    state_counts,
+)
 from app.core.deadlines import (
     LEVEL_LABELS,
     TODAY,
@@ -28,6 +37,7 @@ from app.storage.repository import (
     delete_update,
     get_topic,
     get_update,
+    latest_analysis,
     list_topics,
     list_updates,
     normalize_update_text,
@@ -162,6 +172,34 @@ def _read_update_form(today):
     return form, kind, content, entry_date, None
 
 
+def _analysis_view(topic, updates):
+    """The latest saved analysis, ready for the template, or None. Dates come from the stored updates."""
+    analysis = latest_analysis(_engine(), topic["id"])
+    if analysis is None:
+        return None
+    result = analysis["result"]
+    by_id = {u["id"]: u for u in updates}
+    not_assessable = result["not_assessable"]
+    # (number, label, emphasised): only the missing count stands out
+    counts = [(n, COUNT_LABELS[state][n > 1], state == MISSING) for state, n in state_counts(result["items"])]
+    if not_assessable:
+        counts.append((len(not_assessable), "לא ניתן להעריך", False))
+    return {
+        "analysed_on": israel_date(analysis["created_at"]),
+        "stale": is_stale(analysis, topic, by_id),
+        "counts": counts,
+        "rows": [
+            # "source" and not "update": in a template, f.update would be the dict method
+            {**row, "findings": [{**f, "source": by_id.get(f["update_id"])} for f in row["findings"]]}
+            for row in sort_rows(result["items"])
+        ],
+        "not_assessable": not_assessable,
+        "injection_warnings": [{**w, "source": by_id.get(w["update_id"])} for w in result["injection_warnings"]],
+        "direction_updates": [by_id[w["update_id"]] for w in result["direction_warnings"] if w["update_id"] in by_id],
+        "not_read": [by_id[update_id] for update_id, _ in result["not_read"] if update_id in by_id],
+    }
+
+
 def _render_detail(topic, status=200, error=None, form=None):
     today = today_in_israel()
     entries = [
@@ -172,6 +210,10 @@ def _render_detail(topic, status=200, error=None, form=None):
         "topic.html",
         topic=_decorate(topic, today),
         updates=entries,
+        analysis=_analysis_view(topic, entries),
+        STATE_LABELS=STATE_LABELS,
+        TAG_LABELS=TAG_LABELS,
+        WHO_LABELS=WHO_LABELS,
         error=error,
         form=form or _update_form(today),
         today=today,

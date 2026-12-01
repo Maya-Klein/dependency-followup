@@ -1,0 +1,91 @@
+{# The latest saved analysis. All model and user text goes through escaping and clean_bidi. #}
+<section class="analysis" id="analysis">
+  <div>
+    <h2 class="section-title">ניתוח העדכונים</h2>
+    <p class="analysed-on">נותח ב-<bdi>{{ analysis.analysed_on.strftime('%d.%m.%Y') }}</bdi></p>
+  </div>
+
+  <p class="counts">
+    {%- for number, label, emphasised in analysis.counts %}<span class="count{% if emphasised %} count-missing{% endif %}">{{ number }} {{ label }}</span>{% if not loop.last %} · {% endif %}{% endfor -%}
+  </p>
+
+  {% if analysis.stale %}
+  <p class="notice">הניתוח נעשה לפני השינויים האחרונים בנושא, ולכן ייתכן שהוא כבר לא מעודכן.</p>
+  {% endif %}
+
+  {% for w in analysis.injection_warnings %}
+  <div class="notice warning">
+    <p>{% if w.source %}בעדכון מ-<bdi>{{ w.source.entry_date.strftime('%d.%m.%Y') }}</bdi>{% else %}באחד העדכונים{% endif %} יש טקסט שנראה כמו הוראה למערכת. הוא לא בוצע.</p>
+    {% if not w.verified %}<span class="unverified">לא אומת</span>{% endif %}
+    <details>
+      <summary>הציטוט</summary>
+      <blockquote class="quote">{{ w.quote|clean_bidi }}</blockquote>
+    </details>
+    {% if w.source %}<a class="to-update" href="#update-{{ w.source.id }}">לעדכון</a>{% endif %}
+  </div>
+  {% endfor %}
+
+  {% for u in analysis.direction_updates %}
+  <div class="notice warning">
+    <p>בעדכון מ-<bdi>{{ u.entry_date.strftime('%d.%m.%Y') }}</bdi> היו תווים נסתרים שמשנים את סדר הטקסט. הם הוסרו מהניתוח ומהתצוגה, ולכן מספרים או מילים עשויים להיראות אחרת מאשר בהודעה המקורית.</p>
+    <a class="to-update" href="#update-{{ u.id }}">לעדכון</a>
+  </div>
+  {% endfor %}
+
+  {% if analysis.not_read %}
+  <p class="notice warning">העדכונים מהתאריכים האלה לא נכללו בניתוח, כי היקף העדכונים חורג מהאורך המרבי לניתוח:
+    {% for u in analysis.not_read %}<a class="to-update" href="#update-{{ u.id }}"><bdi>{{ u.entry_date.strftime('%d.%m.%Y') }}</bdi></a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+
+  <ul class="rows">
+    {% for row in analysis.rows %}
+    <li class="row state-{{ row.state }}">
+      <div class="row-head">
+        <h3 class="row-title">{{ row['item']|clean_bidi }}</h3>
+        <span class="state">{{ STATE_LABELS[row.state] }}</span>
+      </div>
+      {% if row.missing %}
+      <div class="row-missing">
+        <strong>מה חסר:</strong>
+        <p>{{ row.missing|clean_bidi }}</p>
+      </div>
+      {% endif %}
+      {% if row.note %}<p class="row-note">{{ row.note }}</p>{% endif %}
+      {% if row.findings %}
+      <details class="quotes">
+        {# "לא אומת" has to be visible while the quotes are closed #}
+        {% set unverified = row.findings|rejectattr('verified')|list|length %}
+        <summary>ציטוטים ({{ row.findings|length }}){% if unverified %} · <span class="unverified">{{ unverified }} לא אומת</span>{% endif %}</summary>
+        <ul>
+          {% for f in row.findings %}
+          <li class="finding">
+            <div class="finding-meta">
+              <span class="tag">{{ TAG_LABELS[f.effective_tag] }}</span>
+              <span class="who">{{ WHO_LABELS[f.who] }}</span>
+              {% if f.source %}
+              <bdi>{{ f.source.entry_date.strftime('%d.%m.%Y') }}</bdi>
+              {% if f.source.kind == USER_SUMMARY %}<span class="update-kind">סיכום</span>{% endif %}
+              {% endif %}
+              {% if not f.verified %}<span class="unverified">לא אומת</span>{% endif %}
+              {% if f.source %}<a class="to-update" href="#update-{{ f.source.id }}">לעדכון</a>{% endif %}
+            </div>
+            <blockquote class="quote">{{ f.quote|clean_bidi }}</blockquote>
+            {% if f.note %}<p class="finding-note">{{ f.note|clean_bidi }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if analysis.not_assessable %}
+  <div class="not-assessable">
+    <h3 class="row-title">לא ניתן להעריך</h3>
+    {% for text in analysis.not_assessable %}
+    <p>{{ text|clean_bidi }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
