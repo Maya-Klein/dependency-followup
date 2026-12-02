@@ -6,16 +6,24 @@
       <h2 class="section-title">ניתוח העדכונים</h2>
       {% if analysis %}<p class="analysed-on">נותח ב-<bdi>{{ analysis.analysed_on.strftime('%d.%m.%Y') }}</bdi></p>{% endif %}
     </div>
-    {# A closed topic is not analysed: no button, and the route refuses it too #}
-    {% if updates and not topic.closed %}
-    <form class="analyze-form" method="post" action="{{ url_for('main.analyze_route', topic_id=topic.id) }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit">{% if analysis %}נתח שוב{% else %}נתח את הנושא{% endif %}</button>
-      {# Empty until the script fills it, so a screen reader announces the change #}
-      <p class="sr-only" id="analyze-status" role="status" aria-live="polite"></p>
-    </form>
-    {% endif %}
+    <div class="analysis-actions">
+      {# Secondary: opens the add-update form (server-side, ?add=1), also on a closed topic and with no updates #}
+      <a class="btn" href="{{ url_for('main.detail', topic_id=topic.id, add=1, _anchor='add-update') }}">הוספת עדכון</a>
+      {# A closed topic is not analysed: no button, and the route refuses it too #}
+      {% if updates and not topic.closed %}
+      <form class="analyze-form" method="post" action="{{ url_for('main.analyze_route', topic_id=topic.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">{% if analysis %}נתח שוב{% else %}נתח את הנושא{% endif %}</button>
+        {# Empty until the script fills it, so a screen reader announces the change #}
+        <p class="sr-only" id="analyze-status" role="status" aria-live="polite"></p>
+      </form>
+      {% endif %}
+    </div>
   </div>
+
+  {% if analysis and analysis.stale %}
+  <p class="notice warning">הניתוח נעשה לפני השינויים האחרונים בנושא, ולכן ייתכן שהוא כבר לא מעודכן.</p>
+  {% endif %}
 
   {% if analysis_error %}<p class="error" role="alert">{{ analysis_error }}</p>{% endif %}
   {% if not updates %}<p class="empty">אין עדכונים לנתח.</p>{% endif %}
@@ -24,10 +32,6 @@
   <p class="counts">
     {%- for number, label, emphasised in analysis.counts %}<span class="count{% if emphasised %} count-missing{% endif %}">{{ number }} {{ label }}</span>{% if not loop.last %} · {% endif %}{% endfor -%}
   </p>
-
-  {% if analysis.stale %}
-  <p class="notice">הניתוח נעשה לפני השינויים האחרונים בנושא, ולכן ייתכן שהוא כבר לא מעודכן.</p>
-  {% endif %}
 
   {% for w in analysis.injection_warnings %}
   <div class="notice warning">

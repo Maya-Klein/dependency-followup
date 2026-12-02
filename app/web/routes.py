@@ -288,6 +288,8 @@ def _render_detail(topic, status=200, error=None, form=None):
         TAG_LABELS=TAG_LABELS,
         WHO_LABELS=WHO_LABELS,
         error=error,
+        # ?add=1 renders the add-update form open (no JavaScript); the value is never echoed
+        open_form=request.args.get("add") == "1",
         form=form or _update_form(today),
         today=today,
         THREAD=THREAD,

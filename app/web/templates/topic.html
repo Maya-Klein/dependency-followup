@@ -31,10 +31,14 @@
   <p class="outcome">{{ topic.required_outcome|clean_bidi }}</p>
 </section>
 
+{% include "_analysis.html" %}
+
 <section class="updates-section" id="updates">
   <h2 class="section-title">היסטוריית עדכונים</h2>
 
-  <details class="add-update"{% if error %} open{% endif %}>
+  {# the anchor of the "הוספת עדכון" button, kept off the <details> so its markup stays as it was #}
+  <span id="add-update"></span>
+  <details class="add-update"{% if error or open_form %} open{% endif %}>
     <summary><span class="when-closed">+ הוספת עדכון</span><span class="when-open">סגירה</span></summary>
     {# novalidate: the browser's own messages are off; the server checks everything and answers in the page's own style #}
     <form method="post" action="{{ url_for('main.add_update_route', topic_id=topic.id) }}" novalidate>
@@ -91,6 +95,5 @@
   {% endif %}
 </section>
 
-{% include "_analysis.html" %}
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='analyze.js') }}" defer></script>{% endblock %}
