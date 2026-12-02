@@ -65,6 +65,18 @@ def test_index_is_rtl_hebrew(client):
     assert 'lang="he"' in html
 
 
+def test_index_header_names_the_product_and_links_the_code(client):
+    html = client.get("/").get_data(as_text=True)
+
+    assert html.count("<h1>") == 1 and "<h1>מעקב התקדמות בפועל</h1>" in html
+    assert "<title>מעקב התקדמות בפועל</title>" in html
+    assert "מה התקדם בפועל ומה רק דווח שהתקדם" in html
+    assert "באתר נתוני דוגמה לצורך התנסות. השינויים מתאפסים מדי פעם." in html
+    assert 'href="https://github.com/Maya-Klein/dependency-followup"' in html
+    assert "מעקב תלויות" not in html
+    assert '<h2 class="section-title list-title">נושאים במעקב</h2>' in html
+
+
 def test_valid_post_redirects_and_topic_is_listed(client):
     resp = post(client, "תשובה מהספק", "2026-10-28")
 

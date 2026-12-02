@@ -8,6 +8,7 @@ from app.core.deadlines import today_in_israel
 from app.storage.repository import latest_analysis, list_topics, list_updates
 from app.web import create_app
 from scripts import load_sample as ls
+from scripts import seed as sd
 
 _opened = None  # a list while a test records which files are opened
 
@@ -54,7 +55,7 @@ def test_a_run_pointing_at_a_missing_update_writes_nothing(tmp_path, monkeypatch
     (folder / f"topic3_run1_{ls.FINAL_STAMP}.json").write_text(
         json.dumps({"ok": True, "result": bad}), encoding="utf-8"
     )
-    monkeypatch.setattr(ls, "ROOT", tmp_path)
+    monkeypatch.setattr(sd, "ROOT", tmp_path)
     monkeypatch.setenv("DATABASE_URL", db_url)
 
     assert ls.main(["--topics", "3"]) == 1

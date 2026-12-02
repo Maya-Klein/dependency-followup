@@ -1,6 +1,8 @@
 [עברית](README.md) | **English**
 
-# Dependency Follow-up Assistant
+# Actual Progress Tracker
+
+Repository name: Dependency Follow-up Assistant. The product's Hebrew name, shown in the app, is "מעקב התקדמות בפועל". The deployed site: https://dependency-followup-production.up.railway.app
 
 A tool for project managers who are waiting on results from other parties: suppliers, professionals, team members or external bodies. For example an approval, a document, a signed contract or an answer.
 
@@ -8,9 +10,9 @@ Updates and correspondence accumulate over time, and it is not always clear from
 
 Users define for each topic the required outcome and the date by which it must arrive, and add updates along the way: pasted correspondence or summaries of conversations. The tool computes how much time remains and marks the urgency with a colour. An AI analysis reads all of a topic's updates together, and distinguishes between what the other side confirmed in writing and a report, a promise or "being handled". For each component of the outcome it sets one of five states: confirmed in writing, done per report, missing, no longer required, or decided to proceed without full confirmation. Every determination rests on a quote from the updates, and the code checks that the quote really exists.
 
-A web app in Hebrew (right to left), suited to mobile and desktop. Python, Flask, SQLite. The analysis already works and has been evaluated, but is not yet connected to the screens. For now it is run from the terminal (see "Project status").
+A web app in Hebrew (right to left), suited to mobile and desktop. Python, Flask, SQLite. The analysis is connected to the topic page: an "analyse" button on the site, and a saved analysis shown on the topic page.
 
-<img src="docs/screenshots/list-mobile.png" width="240" alt="Topic list on mobile"> <img src="docs/screenshots/detail-mobile.png" width="240" alt="Topic details with update history on mobile">
+<img src="docs/screenshots/list-mobile.png" width="240" alt="Topic list on mobile"> <img src="docs/screenshots/detail-mobile.png" width="240" alt="Topic details with update history and analysis on mobile">
 
 ## What the tool does and does not do
 
@@ -19,13 +21,13 @@ A web app in Hebrew (right to left), suited to mobile and desktop. Python, Flask
 - Computes in code how many days remain (calendar days, Israel time), and marks each topic with one of five urgency levels, with a colour and a label. "היום" (today) and "באיחור" (overdue) stand out more, with a coloured background on the card.
 - Shows the topics in a list sorted by deadline, with a detail page for each topic.
 - Keeps a dated update history for each topic, of two kinds: correspondence pasted from an email or WhatsApp (up to 200,000 characters), or a summary of a conversation, meeting or phone call (up to 5,000), so that what was said out loud also enters the picture. An update is never overwritten or edited. An update entered by mistake can be deleted, after a confirmation.
-- Analyses all of a topic's updates with AI: it breaks the required outcome down into the parts needed for it to be complete, and sets for each part a state and what is still missing in it, based on quotes from the updates. For now the analysis runs from the terminal and not yet from the screens.
+- Analyses all of a topic's updates with AI: it breaks the required outcome down into the parts needed for it to be complete, and sets for each part a state and what is still missing in it, based on quotes from the updates. The analysis starts with a click on "נתח את הנושא" (analyse the topic; "נתח שוב", analyse again, after the first analysis), is saved, and is shown on the topic page: a row for each part of the required outcome, with the state, what is missing, and the quotes it rests on (every row is closed by default, and each quote links to the update it comes from). Parts that cannot be assessed from the updates are shown in a separate block, "לא ניתן להעריך" (cannot be assessed), and are not counted as a state. If the topic or the updates changed after the analysis, a "ניתוח ישן" (old analysis) notice is shown.
 - Treats pasted correspondence as information and not as instructions. An instruction that appears inside an update is not carried out, and is shown as a warning.
 
 **Planned later in the project:**
-- Connecting the analysis to the topic page and saving the analyses (stage 6).
 - Open/closed status for a topic (stage 7).
-- A password login for the deployed site. It will be decided when the analysis goes up to the site.
+
+**Decided against:** a password login for the deployed site (1.12). In its place there is a daily quota of analysis calls (see "Deployment"), and the data on the site is invented.
 
 Ideas outside the MVP, such as a direct connection to email, multiple users or calculation by working days, are collected in the "בהמשך" (later) section of [`docs/plan.md`](docs/plan.md) (in Hebrew).
 
@@ -114,11 +116,19 @@ The comparison is based on the tools' documentation only (monday.com was checked
 - Days are counted by calendar only, with no working days, weekends or holidays. Computing by working days is on the "later" list.
 - The boundaries between the urgency levels are the same for all topics: for example, a topic counts as "approaching" 5 days before the deadline (see "Urgency levels"). You cannot set different boundaries for a topic that needs longer preparation. Customising the boundaries is on the "later" list.
 
+**In the analysis interface:**
+- "Open questions" (what to clarify with the other side) is not in the MVP, because it is a change to the prompt and to the output schema.
+- The daily quota is global: any visitor to the public site can use all of the day's calls. It counts API calls, not saved analyses, so a call that failed also uses quota. It resets when the database resets (on every deployment).
+- The protection against a double click (one topic is analysed at a time) is kept in the memory of the process, and holds because the site runs one gunicorn worker. With more than one worker it would not apply.
+- An analysis takes up to about two and a half minutes (measured on one topic on the site), and while waiting only "מנתח…" (analysing…) is shown, with no time estimate. After a failure the screen does not say that the previous analysis was kept.
+- The "analysing…" button (`static/analyze.js`) and the jump from a quote to its update (`:target`) were checked by hand only, with no automated browser tests. Everything else is tested through the server (the test client).
+
 **In the data:**
 - An update is not edited, on purpose, so that the history does not change without it being visible. A wrong update can be deleted, after a confirmation. The deletion is not recorded anywhere, so it is final. Logging deletions is on the "later" list.
 - There is no tool that updates the data structure between versions (migrations). After a change to the structure, such as adding a field, you need to delete the local data file (`data/app.db`) and start over.
-- On the deployed site the data is reset on every new deployment (every merge into `main`). On a restart it may be kept, but this is not guaranteed.
-- The deployed site has no password: anyone with the link can view, add and delete. Do not enter real information in it.
+- On the deployed site the data is reset on every new deployment (every merge into `main`), and so are the analyses made on the site and the daily quota counter. On a restart it may be kept, but this is not guaranteed. The sample data and the ready-made analyses are loaded again on every deployment.
+- In the sample data, dates written inside the texts (in updates and in the required outcome, for example "on 30.11") do not move with the other dates, so they do not match the deadline that is shown. Changing the text would break the matching of the quotes in the ready-made analyses.
+- The deployed site has no password: anyone with the link can view, add and delete, and start analyses up to the daily quota. Do not enter real information in it. The session cookie has no `Secure` flag, and there is no HSTS. CSRF is checked, and there is no login in the session.
 
 ## Project status
 
@@ -129,15 +139,15 @@ The project is built in small stages, following the plan in [`docs/plan.md`](doc
 2. A design in Stitch, and its implementation in the templates and the CSS file.
 3. Several topics: a list, a required outcome, a detail page, editing and deletion.
 4. A dated update history: pasted correspondence or a conversation summary.
-5. The AI analysis of the updates, isolated and still with no UI, with tests in code and an evaluation (see "Evaluating the analysis").
+5. The AI analysis of the updates, isolated, with tests in code and an evaluation (see "Evaluating the analysis").
+6. Connecting the analysis to the app: storing the analyses, showing them on the topic page, an "analyse" button with a daily quota, security headers, and sample data with ready-made analyses.
 
-A basic deployment to a server (Railway), with sample data, is also done (see "Deployment"). It was moved ahead of stage 6.
+A deployment to a server (Railway), with sample data, is also done (see "Deployment"). It was moved ahead of the end of stage 6.
 
 **Next:**
 
-6. Connecting the analysis to the topic page and saving the analyses.
 7. Open/closed status and a milestone.
-8. A set of scenarios to load into the app (`scripts/seed.py`), and an overall check.
+8. A gate 3 decision paragraph and an overall check. (The seed, `scripts/seed.py`, and its tests are already done.)
 9. An accessibility check.
 
 ## Installation
@@ -159,7 +169,7 @@ $key = .venv\Scripts\python -c "import secrets; print(secrets.token_hex(32))"
 
 The last two lines generate a random key and write it to `.env`. `SECRET_KEY` is needed for CSRF protection, and the app does not start without it. `-Encoding ascii` avoids a BOM, which may get in the way of reading the file. You can also copy `.env.example` to `.env` and fill in the value by hand. The `.env` file is not committed to git.
 
-The analysis also needs `ANTHROPIC_API_KEY` in `.env` (see `.env.example`). A separate key for the project is recommended, with a spending cap. The app itself also works without it.
+The "analyse" button also needs `ANTHROPIC_API_KEY` and `OUR_SIDE` in `.env` (see `.env.example`). `OUR_SIDE` is a comma-separated list of the names of your side in the correspondence (for example the user and the team members). The analysis uses it to tell what the other side wrote from what was written by your side. Without either of them the button shows "הניתוח לא זמין כרגע באתר הזה" (the analysis is not available on this site right now), with no call and no quota used. `ANALYSIS_DAILY_LIMIT` (a whole number, default 10) is the number of API calls per day, by Israel time: the call is recorded before it is sent, and an invalid value stops the app from starting. A separate key for the project is recommended, with a spending cap. The app itself also works without these, except for the button.
 
 **Linux and macOS (not tested):**
 
@@ -183,16 +193,25 @@ echo "SECRET_KEY=$(.venv/bin/python -c 'import secrets; print(secrets.token_hex(
 
 The app is available at http://127.0.0.1:5000. The DB file is stored in `data/app.db` (not committed to git). You can change it with the `DATABASE_URL` variable.
 
-**Running the analysis (until stage 6, from the terminal):**
+**Evaluation and running from the terminal (without the app):**
 
 ```
 # Windows (PowerShell)
 .venv\Scripts\python scripts/eval_topics.py --topics 3 --dry-run       # print the request, no API call
 .venv\Scripts\python scripts/eval_topics.py --topics 3 --count-tokens  # count tokens, free
+.venv\Scripts\python scripts/eval_topics.py --count-ceiling            # count tokens for the length ceiling (250,000 characters), free
 .venv\Scripts\python scripts/eval_topics.py --topics 3 --runs 1        # real analysis, costs money
 ```
 
 The runs are saved in `scripts/topicN/eval/`.
+
+**Loading the sample data on your own machine** (no API call; it adds rows to `DATABASE_URL` and deletes nothing):
+
+```
+# Windows (PowerShell)
+.venv\Scripts\python -m scripts.load_sample --topics 3,5,6   # topics with a saved analysis from a real run
+$env:SEED_DEMO_DATA = "1"; .venv\Scripts\python -m scripts.seed   # all the sample data, only into a database with no topics
+```
 
 ## Deployment
 
@@ -203,6 +222,9 @@ It runs on Railway: one service connected to the `main` branch. The start comman
 The environment variables to set in Railway:
 - `SECRET_KEY`
 - `SEED_DEMO_DATA` (the value `1`)
+- `ANTHROPIC_API_KEY`, `OUR_SIDE` and `ANALYSIS_DAILY_LIMIT` (on the site: `3`), which turn on the "analyse" button
+
+The sample data: nine topics across all five urgency levels. Topics 2–6 have a ready-made analysis (one run from the final round of the evaluation, chosen with no selection by result), and topic 1 (copyright, invented) has none, so that "analyse" can be run in a live demonstration. An analysis is a paid call, and the daily quota on the site is low on purpose.
 
 ## Tests
 
@@ -214,7 +236,7 @@ The environment variables to set in Railway:
 .venv/bin/python -m pytest
 ```
 
-The tests cover the boundary values of the levels, month and year transitions, the time zone around midnight, saving and loading from a fresh connection, an empty or too long title and outcome, an invalid date, a title and outcome containing HTML code that are shown as text on every page, creating, editing and deleting (including the 404 and POST-only deletion), hiding the days wording for "today" and "tomorrow", and CSRF protection (a request with no token, a wrong token or a token from another session is rejected and changes nothing). For updates: order and which topic they belong to, the length limits, an invalid kind, a future date, escaping, folding a long update, deletion and cascade, and a 404 for a huge id. For the analysis: quote verification and normalisation, enforcing the states in code, direction characters, repeated quotes, the length ceiling and model errors (a refusal, a truncated answer and invalid output). The tests use a mock model and do not call the API. The hook that blocks `.env`, the hook that writes to the log, and the evaluation scripts are also tested.
+The tests cover the boundary values of the levels, month and year transitions, the time zone around midnight, saving and loading from a fresh connection, an empty or too long title and outcome, an invalid date, a title and outcome containing HTML code that are shown as text on every page, creating, editing and deleting (including the 404 and POST-only deletion), hiding the days wording for "today" and "tomorrow", and CSRF protection (a request with no token, a wrong token or a token from another session is rejected and changes nothing). For updates: order and which topic they belong to, the length limits, an invalid kind, a future date, escaping, folding a long update, deletion and cascade, and a 404 for a huge id. For the analysis: quote verification and normalisation, enforcing the states in code, direction characters, repeated quotes, the length ceiling and model errors (a refusal, a truncated answer and invalid output). For connecting the analysis to the app: storing the analyses and the quota (including a second call when the quota is full), showing an analysis and "old analysis", the button and every kind of failure (a refusal, an invalid answer, a network error, an account with no balance, an update deleted during the call, a double click), log lines with no content, the security headers on every kind of response, and the seed with the ready-made analyses. The tests use a mock model and do not call the API. The hook that blocks `.env`, the hook that writes to the log, and the evaluation scripts are also tested.
 
 The tests do not need a `.env` file: they set their own `SECRET_KEY`.
 
@@ -247,11 +269,12 @@ web  ──►  core      (pure logic, no Flask and no DB)
 | `app/core/` | `deadlines.py` | Days remaining (`days_remaining`), the urgency level (`urgency_level`), the Hebrew wording (`days_text`) "today" in Israel time (`today_in_israel`), and the Israel date of a stored timestamp (`israel_date`). Pure functions that take `today` as a parameter, so tests are deterministic. |
 | `app/core/` | `updates.py` | `excerpt`: the first part of a long update (up to 500 characters or 8 lines), shown with "show full text". |
 | `app/core/` | `analysis.py` | The analysis: building the prompt, calling the model, and checking the answer in code (quote verification, enforcing the states, warnings and detecting repeated quotes). It does not import the SDK: the client is passed in as a parameter, so the tests run with no real API call. |
-| `app/storage/` | `db.py`, `repository.py` | The `topics` table (title, required outcome, deadline) and the `updates` table (kind, content, entry date, time entered, and a link to the topic with cascading delete), and the `add_topic`, `list_topics`, `get_topic`, `update_topic`, `delete_topic`, `add_update`, `list_updates`, `get_update` and `delete_update` functions. The connection is set by `DATABASE_URL` (default `sqlite:///data/app.db`). An empty title or outcome is rejected, as is a title longer than 200 characters or an outcome longer than 2000. A correspondence is limited to 200,000 characters and a summary to 5,000. SQLite runs with `PRAGMA foreign_keys=ON` on every connection, otherwise deleting a topic would not delete its updates. |
+| `app/core/` | `analysis_view.py` | Preparing a saved analysis for display: sorting the rows, counting the states, and detecting an "old analysis" (`is_stale`). |
+| `app/storage/` | `db.py`, `repository.py` | The `topics` table (title, required outcome, deadline) and the `updates` table (kind, content, entry date, time entered, and a link to the topic with cascading delete), and the `add_topic`, `list_topics`, `get_topic`, `update_topic`, `delete_topic`, `add_update`, `list_updates`, `get_update` and `delete_update` functions. The connection is set by `DATABASE_URL` (default `sqlite:///data/app.db`). An empty title or outcome is rejected, as is a title longer than 200 characters or an outcome longer than 2000. A correspondence is limited to 200,000 characters and a summary to 5,000. SQLite runs with `PRAGMA foreign_keys=ON` on every connection, otherwise deleting a topic would not delete its updates. Also: the `analyses` table (the saved analysis, with the updates, the required outcome and the deadline that it used; deleted with the topic and with any deleted update) and the `analysis_calls` table (the quota counter, not deleted with a topic), and the `add_analysis`, `latest_analysis`, `save_analysis_if_current` and `reserve_analysis_call` functions. |
 | `app/web/` | `__init__.py`, `routes.py`, `templates/`, `static/` | The Flask app: `create_app()` (loads `SECRET_KEY` from `.env` and enables CSRF protection), the list, create, detail, edit, delete and update routes, and Jinja2 templates with automatic escaping. |
 | `run.py` | | Starts the local server on `127.0.0.1:5000`. |
-| `scripts/` | `eval_topics.py`, `compare_eval.py`, `EVAL_RUNS.md` | Running the evaluation on the scenarios, comparing with the answer key, and documenting the runs. |
-| `.env.example` | | A template for the local settings: `SECRET_KEY`, and `ANTHROPIC_API_KEY` for the analysis only. The `.env` file itself is not committed to git. |
+| `scripts/` | `eval_topics.py`, `compare_eval.py`, `EVAL_RUNS.md`, `seed.py`, `load_sample.py` | Running the evaluation on the scenarios, comparing with the answer key, and documenting the runs. `seed.py` loads sample data with ready-made analyses, and `load_sample.py` loads topics with an analysis into the local database. |
+| `.env.example` | | A template for the local settings: `SECRET_KEY`, and for the analysis `ANTHROPIC_API_KEY`, `OUR_SIDE` and `ANALYSIS_DAILY_LIMIT`. The `.env` file itself is not committed to git. |
 | `tests/` | | pytest tests for all three layers. |
 
 The app's routes:
@@ -265,6 +288,7 @@ The app's routes:
 | `GET /topics/<id>/delete` | The delete confirmation page (deletes nothing) |
 | `POST /topics/<id>/delete` | Deletes the topic |
 | `POST /topics/<id>/updates` | Adds an update to the topic |
+| `POST /topics/<id>/analyze` | Analyses all of the topic's updates (a paid API call, subject to the daily quota) and saves the analysis |
 | `GET /topics/<id>/updates/<uid>/delete` | The update delete confirmation page (deletes nothing) |
 | `POST /topics/<id>/updates/<uid>/delete` | Deletes the update |
 
@@ -295,11 +319,20 @@ Every POST request requires a CSRF token, and without one the response is 400 on
 4. A correspondence is marked by a line at its edge, and a summary by the word "סיכום" next to the date. A long update is shown as an excerpt with "show full text" (no JavaScript), and once opened only the full text is shown, with a "compact view" label.
 5. An update entered by mistake can be deleted after a confirmation page (POST-only, with CSRF). Deleting a topic also deletes its updates.
 
+**Analysis (`POST /topics/<id>/analyze`):**
+1. A request with a CSRF token. A topic with no updates: back to the page with no call. Without `OUR_SIDE` or `ANTHROPIC_API_KEY`: a message, with no call and no quota used. If the topic is already being analysed, the second click gets a message and not another call.
+2. `reserve_analysis_call` checks the daily quota and records the call in one statement, before it is sent, so two simultaneous clicks cannot both get past the quota.
+3. `analyze` sends all the updates to the model (a client with a 150-second timeout and no retry, so one click is one call), and the code checks the answer (see "Engineering decisions in the analysis").
+4. `save_analysis_if_current` saves the analysis only if all the updates still exist. An update deleted during the call does not stay quoted.
+5. A redirect to the topic page. On a failure a message from a fixed list is shown (the address carries a code, and the text is chosen on the server), the previous analysis stays, and the failure is logged with no content and no key. A success is logged in one line: duration, tokens and request id.
+
+An analysis result is always shown through automatic escaping, and the page is protected by security headers (`Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`): the templates have no inline styles or scripts, and nothing is loaded from outside.
+
 Urgency is computed in code only.
 
 ## Design
 
-The design was made in Stitch (project "מעקב תלויות – שער 1 (סופי)", "Dependency tracking – gate 1 (final)") and implemented in stage 2, in the templates and the CSS file only (`app/web/templates/`, `app/web/static/style.css`), without touching `storage/`. In `core/` only two strings changed (the "בהמשך" label and the wording of "יום"). The font is Rubik, hosted locally in `app/web/static/fonts/` (variable font, Hebrew and Latin subsets, OFL licence) rather than loaded from Google Fonts, so the page makes no third-party requests. RTL is complete, corners are 8px, and each topic is a card with a 6px colour stripe on the right.
+The design was made in Stitch (project "מעקב תלויות – שער 1 (סופי)", "Dependency tracking – gate 1 (final)", the product's name before it was changed to "מעקב התקדמות בפועל") and implemented in stage 2, in the templates and the CSS file only (`app/web/templates/`, `app/web/static/style.css`), without touching `storage/`. In `core/` only two strings changed (the "בהמשך" label and the wording of "יום"). The font is Rubik, hosted locally in `app/web/static/fonts/` (variable font, Hebrew and Latin subsets, OFL licence) rather than loaded from Google Fonts, so the page makes no third-party requests. RTL is complete, corners are 8px, and each topic is a card with a 6px colour stripe on the right.
 
 - **A badge on every level:** colour is not the only signal. All badges have the same width, and their colour intensity grows as the deadline approaches.
 - **"Today" versus "overdue":** "today" is a solid dark brown-orange badge with a clock icon, and "overdue" is a solid red badge with a warning icon. Only these two give the card a coloured background. For "today" and "tomorrow" there is no days wording, because it repeats the badge.
@@ -310,12 +343,15 @@ The design was made in Stitch (project "מעקב תלויות – שער 1 (סו
 - **Edit and delete confirmation:** built in code in the same style, with no separate Stitch design. Deletion happens only after a confirmation page.
 - **Update history (stage 4):** an area on the detail page, designed in Stitch (mobile only) in two variants for marking the kind of an update; the variant without a tag was chosen. A correspondence is marked only by a line at its edge, and a summary by the word "סיכום" in small grey next to the date. The form is collapsed, and closes through "סגירה" (close) or "ביטול" (cancel). Error messages across the app are quiet: dark text, a thin red line at the edge and a very light background.
 
-Screenshots of the running app, from `docs/screenshots/` (Windows 11, mobile at 390 px wide and desktop at 1280 px wide, with sample data; the topic details page with the update history was captured in Chrome and the other screens in Edge):
+- **The analysis area (stage 6):** designed in Stitch (mobile only, with data from a real analysis) and approved (`docs/design/analysis-mobile.png`). Several things changed in the implementation: "findings" is called "quotes", the button is "נתח את הנושא" and then "נתח שוב", all rows are closed by default, and "לא ניתן להעריך" is a separate block. The warnings, the "old analysis" notice and the failure messages were built in code in the same style. The home page header has the product name, a sentence that explains what it does, and a note that the data on the site is sample data.
+
+Screenshots of the running app, from `docs/screenshots/` (Windows 11, Edge, mobile at 390 px wide and desktop at 1280 px wide, with the sample data of the seed, no API call):
 
 | Screen | Mobile | Desktop |
 |---|---|---|
 | List and add form | <img src="docs/screenshots/list-mobile.png" width="240" alt="The list on mobile"> | <img src="docs/screenshots/list-desktop.png" width="480" alt="The list on desktop"> |
-| Topic details (with update history) | <img src="docs/screenshots/detail-mobile.png" width="240" alt="The topic details on mobile"> | <img src="docs/screenshots/detail-desktop.png" width="480" alt="The topic details on desktop"> |
+| Topic details (with update history and analysis) | <img src="docs/screenshots/detail-mobile.png" width="240" alt="The topic details and analysis on mobile"> | <img src="docs/screenshots/detail-desktop.png" width="480" alt="The topic details and analysis on desktop"> |
+| Analysis with warnings (hidden characters and an instruction inside an update) | <img src="docs/screenshots/warnings-mobile.png" width="240" alt="Analysis warnings on mobile"> | <img src="docs/screenshots/warnings-desktop.png" width="480" alt="Analysis warnings on desktop"> |
 | Edit | <img src="docs/screenshots/edit-mobile.png" width="240" alt="Editing a topic on mobile"> | <img src="docs/screenshots/edit-desktop.png" width="480" alt="Editing a topic on desktop"> |
 | Delete confirmation | <img src="docs/screenshots/delete-mobile.png" width="240" alt="Delete confirmation on mobile"> | <img src="docs/screenshots/delete-desktop.png" width="480" alt="Delete confirmation on desktop"> |
 

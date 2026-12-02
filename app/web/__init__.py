@@ -1,3 +1,4 @@
+import logging
 import os
 
 from dotenv import load_dotenv
@@ -58,6 +59,7 @@ def create_app(database_url=None):
     load_dotenv()  # reads .env if present; variables already set are not overridden
 
     app = Flask(__name__)
+    app.logger.setLevel(logging.INFO)  # so that "analysis saved" is logged, as failures are
     url = database_url or os.environ.get("DATABASE_URL", DEFAULT_DATABASE_URL)
     app.config["ENGINE"] = get_engine(url)
 
