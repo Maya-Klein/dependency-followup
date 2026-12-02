@@ -134,6 +134,14 @@ fieldset.radios { display: grid; gap: 0; margin: 0; padding: 0; border: 0; min-w
 /* Saved analysis: counts, notices, rows by state (closed quotes), then what could not be assessed */
 .analysis { display: grid; gap: 12px; margin-top: 32px; }
 .analysis p, .analysis h3, .analysis ul, .analysis blockquote { margin: 0; }
+.analysis-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
+/* The global form style is a card; the analyse button is just a button */
+form.analyze-form { display: block; padding: 0; border: 0; background: none; }
+.analyze-form button { min-height: 44px; padding: 0 20px; }
+.analyze-form button:disabled { opacity: .7; cursor: progress; }
+/* Read by screen readers only */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.analysis .empty { margin: 0; text-align: start; }
 .analysis ul { list-style: none; padding: 0; }
 .analysed-on, .counts { font-size: 14px; color: var(--muted); }
 .count { white-space: nowrap; }

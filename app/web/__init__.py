@@ -28,6 +28,32 @@ def clean_bidi(text):
     return strip_direction_controls(text)[0]
 
 
+DEFAULT_DAILY_LIMIT = 10
+
+
+def _daily_limit(text):
+    """Analyses per day (API calls). Unset or blank: the default. Anything but a whole number from 0 up stops the start."""
+    if text is None or not text.strip():
+        return DEFAULT_DAILY_LIMIT
+    try:
+        limit = int(text.strip())
+    except ValueError:
+        limit = -1
+    if limit < 0:
+        raise RuntimeError("ANALYSIS_DAILY_LIMIT must be a whole number, 0 or more")
+    return limit
+
+
+def _our_side(text):
+    """The names in OUR_SIDE (comma-separated), without blanks and repeats."""
+    names = []
+    for name in text.split(","):
+        name = name.strip()
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
 def create_app(database_url=None):
     load_dotenv()  # reads .env if present; variables already set are not overridden
 
@@ -43,6 +69,8 @@ def create_app(database_url=None):
     app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
     app.config["WTF_CSRF_TIME_LIMIT"] = None  # token lives as long as the session
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["ANALYSIS_DAILY_LIMIT"] = _daily_limit(os.environ.get("ANALYSIS_DAILY_LIMIT"))
+    app.config["OUR_SIDE"] = _our_side(os.environ.get("OUR_SIDE", ""))
     csrf.init_app(app)
     app.after_request(add_security_headers)
     app.add_template_filter(clean_bidi)

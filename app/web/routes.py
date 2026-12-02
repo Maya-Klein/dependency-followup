@@ -1,14 +1,19 @@
+import os
+import threading
 from datetime import date
+from types import SimpleNamespace
 
+import anthropic
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 from flask_wtf.csrf import CSRFError
 
-from app.core.analysis import MISSING, STATE_LABELS
+from app.core.analysis import MAX_CHARS, MISSING, STATE_LABELS, AnalysisError, analyze
 from app.core.analysis_view import (
     COUNT_LABELS,
     TAG_LABELS,
     WHO_LABELS,
     is_stale,
+    json_safe,
     sort_rows,
     state_counts,
 )
@@ -41,6 +46,8 @@ from app.storage.repository import (
     list_topics,
     list_updates,
     normalize_update_text,
+    reserve_analysis_call,
+    save_analysis_if_current,
     update_topic,
 )
 
@@ -69,8 +76,56 @@ TOO_LONG_ERRORS = {
 }
 
 
+# What the page says when an analysis did not happen. The address carries only the key; the text is
+# looked up here, so nothing from the address is ever shown. Each message says what to do, and the
+# previous analysis stays as it was.
+ANALYSIS_ERRORS = {
+    "not_configured": "הניתוח לא זמין כרגע באתר הזה.",
+    "quota": "הגעתם למספר הניתוחים המרבי להיום. אפשר לנתח שוב מחר.",
+    "refusal": "המודל לא ניתח את העדכונים האלה, ולכן לא נשמר ניתוח חדש.",
+    "incomplete": "התשובה של המודל לא הייתה שלמה או תקינה, ולכן לא נשמרה. אפשר לנסות שוב.",
+    "connection": "לא הצלחנו להתחבר לשירות הניתוח. אפשר לנסות שוב מאוחר יותר.",
+    "deleted": "אחד העדכונים נמחק בזמן הניתוח, ולכן הניתוח לא נשמר. אפשר לנתח שוב.",
+    "running": "ניתוח של הנושא הזה כבר רץ. אפשר לרענן את הדף בעוד רגע.",
+}
+# Statuses that retrying cannot fix, such as a request the API refuses or an account without credit
+NOT_AVAILABLE_STATUSES = (400, 402)
+
+# Topics whose analysis is running now. A second click on the same topic (a double click, a second tab)
+# would be a second paid call. This is per process: it holds because the site runs one gunicorn worker.
+_running = set()
+_running_lock = threading.Lock()
+
+
+def _claim(topic_id):
+    with _running_lock:
+        if topic_id in _running:
+            return False
+        _running.add(topic_id)
+        return True
+
+
+def _release(topic_id):
+    with _running_lock:
+        _running.discard(topic_id)
+# One call per click, and shorter than gunicorn's 180 seconds, so the page is answered before the worker is cut
+ANALYSIS_TIMEOUT_SECONDS = 150
+
+
 def _engine():
     return current_app.config["ENGINE"]
+
+
+def _client():
+    """The API client, created the first time it is needed; None if there is no key.
+
+    Tests put a fake in app.config["ANALYSIS_CLIENT"]. No retries: a retry would be a second paid call.
+    """
+    client = current_app.config.get("ANALYSIS_CLIENT")
+    if client is None and os.environ.get("ANTHROPIC_API_KEY"):
+        client = anthropic.Anthropic(timeout=ANALYSIS_TIMEOUT_SECONDS, max_retries=0)
+        current_app.config["ANALYSIS_CLIENT"] = client
+    return client
 
 
 def _decorate(topic, today):
@@ -211,6 +266,7 @@ def _render_detail(topic, status=200, error=None, form=None):
         topic=_decorate(topic, today),
         updates=entries,
         analysis=_analysis_view(topic, entries),
+        analysis_error=ANALYSIS_ERRORS.get(request.args.get("analysis_error", "")),
         STATE_LABELS=STATE_LABELS,
         TAG_LABELS=TAG_LABELS,
         WHO_LABELS=WHO_LABELS,
@@ -275,6 +331,80 @@ def add_update_route(topic_id):
 
     add_update(_engine(), topic_id, kind, content, entry_date)
     return redirect(url_for("main.detail", topic_id=topic_id), code=303)
+
+
+def _analysis_redirect(topic_id, error=None):
+    args = {"analysis_error": error} if error else {}
+    return redirect(url_for("main.detail", topic_id=topic_id, _anchor="analysis", **args), code=303)
+
+
+def _log_failure(reason, meta=None, request_id=None, status=None):
+    """Only the reason, the HTTP status, the request id and the token counts: never the text or the key."""
+    meta = meta or {}
+    current_app.logger.warning(
+        "analysis failed: reason=%s status=%s request_id=%s input_tokens=%s output_tokens=%s",
+        reason,
+        status,
+        request_id or meta.get("request_id"),
+        meta.get("input_tokens"),
+        meta.get("output_tokens"),
+    )
+
+
+@bp.post("/topics/<int:topic_id>/analyze")
+def analyze_route(topic_id):
+    topic = _topic_or_404(topic_id)
+    stored = list_updates(_engine(), topic_id)
+    if not stored:
+        return _analysis_redirect(topic_id)
+
+    client = _client()
+    if not current_app.config["OUR_SIDE"] or client is None:
+        return _analysis_redirect(topic_id, "not_configured")
+    if not _claim(topic_id):
+        return _analysis_redirect(topic_id, "running")
+    try:
+        return _analyze_and_save(topic, stored, client)
+    finally:
+        _release(topic_id)
+
+
+def _analyze_and_save(topic, stored, client):
+    topic_id, config = topic["id"], current_app.config
+    # The call is recorded before it is sent: a call that fails still costs money
+    today = today_in_israel()
+    if not reserve_analysis_call(_engine(), topic_id, today, config["ANALYSIS_DAILY_LIMIT"]):
+        return _analysis_redirect(topic_id, "quota")
+
+    records = [SimpleNamespace(id=u["id"], entry_date=u["entry_date"], kind=u["kind"], content=u["content"]) for u in stored]
+    try:
+        result = analyze(
+            client, topic["required_outcome"], topic["due_date"], records,
+            today=today, our_side=config["OUR_SIDE"], max_chars=MAX_CHARS,
+        )
+    except AnalysisError as error:
+        _log_failure(error.reason, error.meta)
+        return _analysis_redirect(topic_id, "refusal" if error.reason == "refusal" else "incomplete")
+    except anthropic.APIError as error:
+        status = getattr(error, "status_code", None)
+        _log_failure(type(error).__name__, request_id=getattr(error, "request_id", None), status=status)
+        # Retrying cannot fix a refused request, a bad key or an account without credit, and each try uses the quota
+        if isinstance(error, (anthropic.AuthenticationError, anthropic.PermissionDeniedError)) or (
+            status in NOT_AVAILABLE_STATUSES
+        ):
+            return _analysis_redirect(topic_id, "not_configured")
+        return _analysis_redirect(topic_id, "connection")
+    except ValueError:
+        _log_failure("invalid_input")
+        return _analysis_redirect(topic_id, "incomplete")
+
+    result = json_safe(result)
+    meta = result.pop("meta")
+    saved = save_analysis_if_current(
+        _engine(), topic_id, result, meta, ", ".join(config["OUR_SIDE"]),
+        [u["id"] for u in stored], topic["required_outcome"], topic["due_date"],
+    )
+    return _analysis_redirect(topic_id, None if saved else "deleted")
 
 
 @bp.get("/topics/<int:topic_id>/updates/<int:update_id>/delete")

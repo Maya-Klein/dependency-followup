@@ -1,10 +1,25 @@
-{# The latest saved analysis. All model and user text goes through escaping and clean_bidi. #}
+{# The analysis area: the button, a message if the last try failed, and the latest saved analysis.
+   All model and user text goes through escaping and clean_bidi. #}
 <section class="analysis" id="analysis">
-  <div>
-    <h2 class="section-title">ניתוח העדכונים</h2>
-    <p class="analysed-on">נותח ב-<bdi>{{ analysis.analysed_on.strftime('%d.%m.%Y') }}</bdi></p>
+  <div class="analysis-head">
+    <div>
+      <h2 class="section-title">ניתוח העדכונים</h2>
+      {% if analysis %}<p class="analysed-on">נותח ב-<bdi>{{ analysis.analysed_on.strftime('%d.%m.%Y') }}</bdi></p>{% endif %}
+    </div>
+    {% if updates %}
+    <form class="analyze-form" method="post" action="{{ url_for('main.analyze_route', topic_id=topic.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">{% if analysis %}נתח שוב{% else %}נתח את הנושא{% endif %}</button>
+      {# Empty until the script fills it, so a screen reader announces the change #}
+      <p class="sr-only" id="analyze-status" role="status" aria-live="polite"></p>
+    </form>
+    {% endif %}
   </div>
 
+  {% if analysis_error %}<p class="error" role="alert">{{ analysis_error }}</p>{% endif %}
+  {% if not updates %}<p class="empty">אין עדכונים לנתח.</p>{% endif %}
+
+{% if analysis %}
   <p class="counts">
     {%- for number, label, emphasised in analysis.counts %}<span class="count{% if emphasised %} count-missing{% endif %}">{{ number }} {{ label }}</span>{% if not loop.last %} · {% endif %}{% endfor -%}
   </p>
@@ -55,7 +70,7 @@
       <details class="quotes">
         {# "לא אומת" has to be visible while the quotes are closed #}
         {% set unverified = row.findings|rejectattr('verified')|list|length %}
-        <summary>ציטוטים ({{ row.findings|length }}){% if unverified %} · <span class="unverified">{{ unverified }} לא אומת</span>{% endif %}</summary>
+        <summary>ציטוטים ({{ row.findings|length }}){% if unverified %} · <span class="unverified">{{ unverified }} {{ 'לא אומת' if unverified == 1 else 'לא אומתו' }}</span>{% endif %}</summary>
         <ul>
           {% for f in row.findings %}
           <li class="finding">
@@ -88,4 +103,5 @@
     {% endfor %}
   </div>
   {% endif %}
+{% endif %}
 </section>

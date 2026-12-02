@@ -3,11 +3,17 @@ from datetime import date
 import pytest
 
 from app.core.analysis import CONFIRMED, MISSING, NO_LONGER_REQUIRED, PROCEEDING, REPORTED_DONE, STATES
-from app.core.analysis_view import STATE_ORDER, is_stale, sort_rows, state_counts
+from app.core.analysis_view import STATE_ORDER, is_stale, json_safe, sort_rows, state_counts
 
 
 def _rows(*pairs):
     return [{"item": item, "state": state} for item, state in pairs]
+
+
+def test_json_safe_turns_dates_and_tuples_into_text_and_lists():
+    value = {"not_read": [(3, date(2026, 11, 1))], "items": [{"d": date(2026, 12, 2), "n": 1, "s": "א", "x": None}]}
+
+    assert json_safe(value) == {"not_read": [[3, "2026-11-01"]], "items": [{"d": "2026-12-02", "n": 1, "s": "א", "x": None}]}
 
 
 def test_every_state_has_a_place_in_the_order():
