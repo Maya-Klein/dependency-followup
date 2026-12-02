@@ -167,7 +167,7 @@ def test_topics_2_to_6_get_a_current_analysis_and_topic_1_none(db_url, engine, m
             ids = {u["id"] for u in list_updates(engine, topic["id"])}
             assert set(saved["update_ids"]) == ids
             assert saved["due_date"] == topic["due_date"]
-            assert "ניתוח העדכונים" in html
+            assert "נותח ב-" in html  # only shown when there is a saved analysis
             assert "הניתוח נעשה לפני השינויים" not in html
     assert latest_analysis(engine, topics[sd.EXTRA_TOPICS[0][0]]["id"]) is None
 

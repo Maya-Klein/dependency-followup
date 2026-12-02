@@ -27,7 +27,7 @@ ALERT = "⚠️ הבדיקות נכשלו 3 פעמים ברצף. קלוד לא �
 DIALOG_PS = (
     "Add-Type -AssemblyName System.Windows.Forms;"
     "$f = New-Object System.Windows.Forms.Form; $f.TopMost = $true;"
-    "[System.Windows.Forms.MessageBox]::Show($f, $env:HOOK_ALERT_TEXT, 'מעקב תלויות - בדיקות נכשלו',"
+    "[System.Windows.Forms.MessageBox]::Show($f, $env:HOOK_ALERT_TEXT, 'מעקב התקדמות בפועל - בדיקות נכשלו',"
     " 'OK', 'Warning', 'Button1', 0x180000) | Out-Null"  # RtlReading | RightAlign
 )
 
