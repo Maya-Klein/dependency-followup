@@ -98,13 +98,14 @@ def full_sample(db):
     return topic_id, thread, summary
 
 
-def test_no_analysis_no_area(app, db):
+def test_no_analysis_only_the_button(app, db):
     topic_id, _, _ = make_topic(db)
 
     html = page(app, topic_id)
 
-    assert "ניתוח העדכונים" not in html
-    assert 'class="analysis"' not in html
+    assert "נתח את הנושא" in html and "נתח שוב" not in html
+    for part in ('class="counts"', "נותח ב-", 'class="rows"', 'class="notice'):
+        assert part not in html
 
 
 def test_heading_date_and_counts_in_display_order(app, db):
@@ -195,6 +196,16 @@ def test_the_three_warnings(app, db):
     assert part.index("הוראה למערכת") < part.index('<ul class="rows">')
 
 
+def test_unverified_in_the_singular_and_the_plural(app, db):
+    topic_id, thread, summary = make_topic(db)
+    two = [finding(thread, verified=False), finding(summary, verified=False)]
+    save(db, topic_id, [thread, summary], result(items=[row("א", MISSING, two), row("ב", MISSING, two[:1])]))
+
+    part = analysis_part(page(app, topic_id))
+
+    assert "2 לא אומתו" in part and "1 לא אומת<" in part
+
+
 def test_only_the_missing_count_stands_out(app, db):
     topic_id, thread, summary = make_topic(db)
     save(db, topic_id, [thread, summary], result(items=[row("רכיב", CONFIRMED, [finding(thread)])]))
@@ -235,12 +246,14 @@ def test_old_analysis_notice(app, db, change):
     assert OLD in page(app, topic_id)
 
 
-def test_deleting_an_update_removes_the_area(app, db):
+def test_deleting_an_update_removes_the_analysis(app, db):
     topic_id, thread, _ = full_sample(db)
 
     delete_update(db, thread)
 
-    assert 'class="analysis"' not in page(app, topic_id)
+    html = page(app, topic_id)
+    assert 'class="counts"' not in html and 'class="rows"' not in html
+    assert "נתח את הנושא" in html
 
 
 def test_the_analysis_does_not_change_the_urgency(app, db):

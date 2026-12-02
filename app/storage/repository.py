@@ -165,6 +165,40 @@ def add_analysis(engine, topic_id, result, meta, our_side, update_ids, required_
     return inserted.inserted_primary_key[0]
 
 
+def save_analysis_if_current(engine, topic_id, result, meta, our_side, update_ids, required_outcome, due_date):
+    """Like add_analysis, but only if every update in update_ids still belongs to the topic.
+
+    Returns False, and saves nothing, if one of them was deleted meanwhile (an update deleted
+    during the API call would stay quoted in an analysis saved after the deletion). The check and
+    the insert are one statement, so a deletion cannot fall between them.
+    """
+    ids = list(update_ids)
+    if not ids:
+        return False
+    still_there = (
+        select(func.count())
+        .select_from(updates)
+        .where(updates.c.topic_id == topic_id, updates.c.id.in_(ids))
+        .scalar_subquery()
+    )
+    columns = {
+        "topic_id": topic_id,
+        "created_at": datetime.now(timezone.utc).replace(tzinfo=None),
+        "result": result,
+        "meta": meta,
+        "our_side": our_side,
+        "update_ids": ids,
+        "required_outcome": required_outcome,
+        "due_date": due_date,
+    }
+    row = select(*(literal(value, analyses.c[name].type) for name, value in columns.items())).where(
+        still_there == len(ids)
+    )
+    with engine.begin() as conn:
+        inserted = conn.execute(insert(analyses).from_select(list(columns), row))
+    return inserted.rowcount == 1
+
+
 def latest_analysis(engine, topic_id):
     """The newest analysis of the topic, or None."""
     if topic_id > MAX_ID:

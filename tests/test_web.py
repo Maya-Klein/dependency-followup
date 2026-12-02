@@ -703,7 +703,7 @@ def test_long_update_is_folded_with_the_full_text_inside_details(client, app, co
     assert html.count("הצגה מקוצרת") == 2  # a label above the full text and one after it
     assert "כיווץ" not in html
     assert content in html  # the full text is in the page, next to the excerpt
-    assert "<details>" not in html and "<script" not in html  # folding needs no JavaScript
+    assert "<details>" not in html and "<script>" not in html  # folding needs no JavaScript
 
 
 def test_line_breaks_are_kept_with_pre_wrap_and_no_extra_html(client, app):
@@ -910,7 +910,7 @@ def test_open_update_form_has_a_label_swap_and_a_cancel_link_without_javascript(
     assert '<span class="when-closed">+ הוספת עדכון</span><span class="when-open">סגירה</span>' in html
     assert f'<a class="cancel" href="/topics/{topic_id}#updates">ביטול</a>' in form
     assert ".add-update[open] .when-closed { display: none; }" in css
-    assert "<script" not in html
+    assert "<script>" not in html  # no code in the page; the only script is the analyse button's file
 
 
 def test_delete_update_page_has_cancel_back_to_the_topic(client, app):

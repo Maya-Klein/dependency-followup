@@ -12,6 +12,7 @@ from app.storage.repository import (
     delete_topic,
     delete_update,
     latest_analysis,
+    save_analysis_if_current,
 )
 
 DUE = date(2026, 12, 10)
@@ -36,6 +37,39 @@ def _count(engine, topic_id):
     stmt = select(func.count()).select_from(analyses).where(analyses.c.topic_id == topic_id)
     with engine.connect() as conn:
         return conn.execute(stmt).scalar_one()
+
+
+def _save_if_current(engine, topic_id, update_ids, result=None):
+    return save_analysis_if_current(
+        engine, topic_id, result or {"items": [{"item": "ש"}]}, {"model": "m"}, "תמר", update_ids, "תוצאה", DUE
+    )
+
+
+def test_save_if_current_saves_what_add_analysis_would(engine, topic_id):
+    ids = [_update(engine, topic_id), _update(engine, topic_id)]
+
+    assert _save_if_current(engine, topic_id, ids)
+
+    saved = latest_analysis(engine, topic_id)
+    assert saved["result"] == {"items": [{"item": "ש"}]} and saved["meta"] == {"model": "m"}
+    assert saved["update_ids"] == ids and saved["our_side"] == "תמר"
+    assert (saved["required_outcome"], saved["due_date"]) == ("תוצאה", DUE)
+
+
+def test_save_if_current_saves_nothing_when_an_update_is_gone(engine, topic_id):
+    kept, gone = _update(engine, topic_id), _update(engine, topic_id)
+    delete_update(engine, gone)
+
+    assert not _save_if_current(engine, topic_id, [kept, gone])
+    assert _count(engine, topic_id) == 0
+
+
+def test_save_if_current_ignores_updates_of_another_topic(engine, topic_id):
+    other = add_topic(engine, "אחר", DUE, "תוצאה")
+
+    assert not _save_if_current(engine, topic_id, [_update(engine, other)])
+    assert not _save_if_current(engine, topic_id, [])
+    assert _count(engine, topic_id) == 0
 
 
 def test_latest_analysis_is_none_without_analyses(engine, topic_id):

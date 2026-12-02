@@ -1,4 +1,5 @@
 """Security headers (CSP and friends) on every kind of response, and templates that need nothing more than 'self'."""
+import re
 from datetime import date
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from app.web import SECURITY_HEADERS, create_app
 WEB_DIR = Path(__file__).resolve().parent.parent / "app" / "web"
 TEMPLATES = sorted((WEB_DIR / "templates").glob("*.html"))
 CSP = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+LOCAL_SCRIPT = re.compile(r"<script src=\"\{\{ url_for\('static', filename='[\w.]+'\) \}\}\" defer></script>")
 
 
 @pytest.fixture
@@ -97,10 +99,20 @@ def test_there_are_templates_to_check():
 def test_template_needs_nothing_beyond_self(template):
     # Inline style and script would be blocked by the CSP, and so would anything loaded from another site.
     text = template.read_text(encoding="utf-8").lower()
+    # The only script allowed is a file of our own, with the code outside the page
+    text = LOCAL_SCRIPT.sub("", text)
 
     assert "style=" not in text
     assert "<script" not in text
     assert "http" not in text
+
+
+def test_the_scripts_are_local_files_without_code_in_the_tag():
+    found = [tag for path in TEMPLATES for tag in LOCAL_SCRIPT.findall(path.read_text(encoding="utf-8").lower())]
+
+    assert found  # the analyse button's script
+    for tag in found:
+        assert "url_for('static'" in tag and "defer" in tag
 
 
 def test_stylesheet_loads_nothing_from_outside():

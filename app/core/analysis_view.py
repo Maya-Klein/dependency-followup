@@ -1,5 +1,7 @@
 """How a saved analysis is ordered, counted, labelled and checked for age. Pure functions, no AI."""
 
+from datetime import date
+
 from app.core.analysis import (
     COMMITMENT,
     CONFIRMED,
@@ -35,6 +37,17 @@ TAG_LABELS = {
     DECISION: "החלטה",
 }
 WHO_LABELS = {OURS: "הצד שלנו", OTHER: "הצד השני", UNCLEAR: "לא ברור"}
+
+
+def json_safe(value):
+    """The value with dates as ISO strings and tuples as lists, so it can be stored as JSON."""
+    if isinstance(value, dict):
+        return {key: json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(item) for item in value]
+    if isinstance(value, date):
+        return value.isoformat()
+    return value
 
 
 def sort_rows(items):
