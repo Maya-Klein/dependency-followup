@@ -1,3 +1,4 @@
+import sys
 from datetime import date, timedelta
 
 import pytest
@@ -16,6 +17,7 @@ from app.storage.repository import (
     USER_SUMMARY,
     add_topic,
     add_update,
+    latest_analysis,
     list_topics,
     list_updates,
     normalize_update_text,
@@ -146,3 +148,48 @@ def test_the_app_shows_the_seeded_topics_and_all_levels(db_url, engine, monkeypa
         assert title in page
     for label in LEVEL_LABELS.values():
         assert label in page
+
+
+def test_topics_2_to_6_get_a_current_analysis_and_topic_1_none(db_url, engine, monkeypatch):
+    sd.seed(engine, SCENARIO_TODAY)
+    monkeypatch.setattr("app.web.routes.today_in_israel", lambda: SCENARIO_TODAY)
+    client = create_app(db_url).test_client()
+    topics = _by_title(engine)
+
+    for name in sd.SCENARIO_NAMES:
+        topic = topics[TITLES[name]]
+        saved = latest_analysis(engine, topic["id"])
+        html = client.get(f"/topics/{topic['id']}").get_data(as_text=True)
+        if name == "topic1":
+            assert saved is None
+            assert "נתח את הנושא" in html
+        else:
+            ids = {u["id"] for u in list_updates(engine, topic["id"])}
+            assert set(saved["update_ids"]) == ids
+            assert saved["due_date"] == topic["due_date"]
+            assert "נותח ב-" in html  # only shown when there is a saved analysis
+            assert "הניתוח נעשה לפני השינויים" not in html
+    assert latest_analysis(engine, topics[sd.EXTRA_TOPICS[0][0]]["id"]) is None
+
+
+def test_a_missing_run_file_leaves_the_database_empty(engine, tmp_path, monkeypatch):
+    monkeypatch.setattr(sd, "ROOT", tmp_path)  # no run files there
+
+    with pytest.raises(sd.SampleError):
+        sd.seed(engine, SCENARIO_TODAY)
+
+    assert list_topics(engine) == []
+
+
+def test_the_seed_never_opens_an_expected_file(engine):
+    opened = []
+
+    def hook(event, args):
+        if event == "open" and opened is not None:
+            opened.append(str(args[0]).replace("\\", "/"))
+
+    sys.addaudithook(hook)  # cannot be removed; harmless after this test
+    sd.seed(engine, SCENARIO_TODAY)
+
+    assert not [path for path in opened if "expected" in path]
+    assert [path for path in opened if "/eval/" in path]  # the run files were read

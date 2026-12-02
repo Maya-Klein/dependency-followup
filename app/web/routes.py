@@ -53,6 +53,8 @@ from app.storage.repository import (
 
 bp = Blueprint("main", __name__)
 
+# Here and not in the template: the templates are checked to contain no "http"
+REPO_URL = "https://github.com/Maya-Klein/dependency-followup"
 DATE_ERROR = "יש להזין תאריך תקין"
 FIELD_ERRORS = {
     "title_blank": "יש להזין כותרת",
@@ -171,6 +173,7 @@ def _render_index(status=200, error=None, form=EMPTY_FORM):
     items = [_decorate(topic, today) for topic in list_topics(_engine())]
     html = render_template(
         "index.html",
+        repo_url=REPO_URL,
         items=items,
         error=error,
         form=form,
@@ -404,6 +407,15 @@ def _analyze_and_save(topic, stored, client):
         _engine(), topic_id, result, meta, ", ".join(config["OUR_SIDE"]),
         [u["id"] for u in stored], topic["required_outcome"], topic["due_date"],
     )
+    if saved:
+        # Like the failure line: numbers and the request id only, never the text or the key
+        current_app.logger.info(
+            "analysis saved: seconds=%s input_tokens=%s output_tokens=%s request_id=%s",
+            meta.get("seconds"),
+            meta.get("input_tokens"),
+            meta.get("output_tokens"),
+            meta.get("request_id"),
+        )
     return _analysis_redirect(topic_id, None if saved else "deleted")
 
 

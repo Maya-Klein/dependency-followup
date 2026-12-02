@@ -272,6 +272,26 @@ def test_the_log_has_the_reason_the_request_id_and_the_tokens_only(app, topic, c
     assert "reason=max_tokens status=None request_id=req_test input_tokens=1200 output_tokens=800" in caplog.text
 
 
+def test_a_saved_analysis_is_logged_with_numbers_only(app, topic, caplog):
+    use(app, FakeClient(reply(topic.update_id)))
+
+    with caplog.at_level(logging.INFO):
+        click(app, topic.id)
+
+    assert "analysis saved: seconds=" in caplog.text
+    assert "input_tokens=1200 output_tokens=800 request_id=req_test" in caplog.text
+    assert QUOTE not in caplog.text and CONTENT not in caplog.text
+
+
+def test_a_failure_is_not_logged_as_saved(app, topic, caplog):
+    use(app, FakeClient(stop_reason="max_tokens", text="{}"))
+
+    with caplog.at_level(logging.INFO):
+        click(app, topic.id)
+
+    assert "analysis saved" not in caplog.text
+
+
 def test_the_log_has_the_status_of_an_api_error(app, topic, caplog):
     use(app, FakeClient(error=status_error(anthropic.BadRequestError, 400)))
 

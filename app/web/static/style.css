@@ -17,6 +17,13 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 Rubik, system-ui, "Segoe UI", Arial, sans-serif; }
 main { max-width: 40rem; margin: 0 auto; padding: 24px 16px 48px; }
 h1 { font-size: 24px; font-weight: 600; margin: 0 0 16px; }
+/* Home page header: the product name, what it does, and a note that the data is a demo */
+.intro { margin: 0 0 24px; }
+.intro h1 { margin-bottom: 8px; }
+.intro p { margin: 0 0 8px; }
+.intro .note { font-size: 14px; color: var(--muted); }
+.intro .note a { color: inherit; }
+.list-title { margin: 0 0 12px; }
 
 .layout { display: grid; gap: 16px; }
 

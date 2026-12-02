@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>נושאים במעקב</h1>
+<header class="intro">
+  <h1>מעקב התקדמות בפועל</h1>
+  <p>המערכת עוקבת אחר נושאים התלויים בגורמים חיצוניים, ומראה מה התקדם בפועל ומה רק דווח שהתקדם.</p>
+  <p class="note">באתר נתוני דוגמה לצורך התנסות. השינויים מתאפסים מדי פעם. <a href="{{ repo_url }}">הקוד ב-GitHub</a></p>
+</header>
+
+<h2 class="section-title list-title">נושאים במעקב</h2>
 
 <div class="layout">
   {% if items %}
