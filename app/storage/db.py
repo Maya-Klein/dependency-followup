@@ -15,6 +15,10 @@ topics = Table(
     Column("required_outcome", Text, nullable=False),
     Column("due_date", Date, nullable=False),
     Column("created_at", DateTime, nullable=False),
+    # "open" or "closed" (app.core.deadlines.STATUSES), changed by hand
+    Column("status", Text, nullable=False, default="open", server_default="open"),
+    # Free text: what depends on this topic. Empty when not set.
+    Column("milestone", Text, nullable=False, default="", server_default=""),
 )
 
 # Append-only history: an update is added or deleted, never edited. Deleting a topic deletes its updates.

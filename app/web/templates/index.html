@@ -8,8 +8,7 @@
 
 <h2 class="section-title list-title">נושאים במעקב</h2>
 
-<div class="layout">
-  {% if items %}
+{% macro topic_list(items) %}
   <ul class="topics">
     {% for t in items %}
     <li class="level-{{ t.level }}">
@@ -27,9 +26,20 @@
     </li>
     {% endfor %}
   </ul>
+{% endmacro %}
+
+<div class="layout">
+  <div class="lists">
+  {% if open_items or closed_items %}
+  {{ topic_list(open_items) }}
+  {% if closed_items %}
+  <h3 class="closed-title">סגורים</h3>
+  {{ topic_list(closed_items) }}
+  {% endif %}
   {% else %}
   <p class="empty">אין נושאים עדיין.</p>
   {% endif %}
+  </div>
 
   <details class="add"{% if error %} open{% endif %}>
     <summary>+ הוספת נושא</summary>

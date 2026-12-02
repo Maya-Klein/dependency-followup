@@ -5,6 +5,7 @@ from datetime import date
 import pytest
 
 from app.core.analysis import CONFIRMED, MISSING, REPORTED_DONE
+from app.core.deadlines import CLOSED, OPEN
 from app.storage.repository import (
     THREAD,
     USER_SUMMARY,
@@ -12,6 +13,7 @@ from app.storage.repository import (
     add_topic,
     add_update,
     delete_update,
+    set_topic_status,
     update_topic,
 )
 from app.web import create_app
@@ -237,9 +239,9 @@ def test_old_analysis_notice(app, db, change):
     assert OLD not in page(app, topic_id)
 
     if change == "outcome":
-        update_topic(db, topic_id, "נושא", DUE, "תוצאה אחרת")
+        update_topic(db, topic_id, "נושא", DUE, "תוצאה אחרת", "")
     elif change == "deadline":
-        update_topic(db, topic_id, "נושא", date(2026, 11, 5), "אישור בכתב")
+        update_topic(db, topic_id, "נושא", date(2026, 11, 5), "אישור בכתב", "")
     else:
         add_update(db, topic_id, THREAD, "עוד מייל", TODAY)
 
@@ -322,3 +324,34 @@ def test_every_update_has_an_anchor_and_the_form_has_the_hint(app, db):
 
     assert f'id="update-{thread}"' in html and f'id="update-{summary}"' in html
     assert "בהדבקת התכתבות אפשר לכלול את השרשור כולו, גם אם חלק ממנו כבר נשמר בעדכון קודם." in html
+
+
+# --- a closed topic (stage 7) ---
+
+
+def test_a_closed_topic_keeps_its_analysis_and_its_neutral_mark(app, db):
+    past = date(2026, 10, 1)  # before TODAY: an open topic would be overdue
+    topic_id = add_topic(db, "נושא", past, "אישור בכתב")
+    thread = add_update(db, topic_id, THREAD, "מייל מהספק", date(2026, 9, 20))
+    save(db, topic_id, [thread], result(items=[row("רכיב חסר", MISSING, missing="חסר אישור")]), due=past)
+    assert "באיחור" in page(app, topic_id)
+
+    set_topic_status(db, topic_id, CLOSED)
+    html = page(app, topic_id)
+
+    header = html[: html.index('<section class="analysis"')]
+    assert "card detail level-closed" in header and '<span class="badge">סגור</span>' in header
+    assert "באיחור" not in html
+    part = analysis_part(html)
+    assert "נותח ב-" in part and "רכיב חסר" in part  # the saved analysis is still shown
+    assert "נתח שוב" not in part and "analyze-form" not in part  # and there is no button
+
+
+def test_reopening_brings_back_the_button(app, db):
+    topic_id, _, _ = make_topic(db)
+    set_topic_status(db, topic_id, CLOSED)
+    assert "נתח את הנושא" not in page(app, topic_id)
+
+    set_topic_status(db, topic_id, OPEN)
+
+    assert "נתח את הנושא" in page(app, topic_id)

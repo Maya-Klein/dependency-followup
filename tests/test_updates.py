@@ -144,11 +144,17 @@ def test_deleting_a_topic_deletes_its_updates_only(engine, topic_id):
 def test_existing_db_without_updates_table_opens_and_keeps_topics(db_url, tmp_path):
     path = tmp_path / "test.db"
     raw = sqlite3.connect(path)
+    # The topics table as it is today (stage 7 added status and milestone; create_all does not add
+    # columns, and an older local file is renamed instead), only without the updates table
     raw.execute(
         "CREATE TABLE topics (id INTEGER PRIMARY KEY, title TEXT NOT NULL, required_outcome TEXT NOT NULL,"
-        " due_date DATE NOT NULL, created_at DATETIME NOT NULL)"
+        " due_date DATE NOT NULL, created_at DATETIME NOT NULL,"
+        " status TEXT NOT NULL DEFAULT 'open', milestone TEXT NOT NULL DEFAULT '')"
     )
-    raw.execute("INSERT INTO topics VALUES (1, 'ישן', 'תוצאה', '2026-11-03', '2026-10-01 08:00:00')")
+    raw.execute(
+        "INSERT INTO topics (id, title, required_outcome, due_date, created_at)"
+        " VALUES (1, 'ישן', 'תוצאה', '2026-11-03', '2026-10-01 08:00:00')"
+    )
     raw.commit()
     raw.close()
 

@@ -18,17 +18,21 @@ from app.core.analysis_view import (
     state_counts,
 )
 from app.core.deadlines import (
+    CLOSED,
+    CLOSED_LEVEL,
     LEVEL_LABELS,
+    OPEN,
     TODAY,
     TOMORROW,
     days_remaining,
     days_text,
+    display_level,
     israel_date,
     today_in_israel,
-    urgency_level,
 )
 from app.core.updates import excerpt
 from app.storage.repository import (
+    MAX_MILESTONE_LENGTH,
     MAX_OUTCOME_LENGTH,
     MAX_TITLE_LENGTH,
     MAX_UPDATE_LENGTHS,
@@ -48,6 +52,7 @@ from app.storage.repository import (
     normalize_update_text,
     reserve_analysis_call,
     save_analysis_if_current,
+    set_topic_status,
     update_topic,
 )
 
@@ -61,8 +66,9 @@ FIELD_ERRORS = {
     "title_too_long": f"הכותרת ארוכה מדי (עד {MAX_TITLE_LENGTH} תווים)",
     "outcome_blank": "יש להזין תוצאה נדרשת",
     "outcome_too_long": f"התוצאה הנדרשת ארוכה מדי (עד {MAX_OUTCOME_LENGTH} תווים)",
+    "milestone_too_long": f"השדה \"מה תלוי בנושא הזה\" ארוך מדי (עד {MAX_MILESTONE_LENGTH} תווים)",
 }
-EMPTY_FORM = {"title": "", "required_outcome": "", "due": ""}
+EMPTY_FORM = {"title": "", "required_outcome": "", "milestone": "", "due": ""}
 UPDATE_ERRORS = {
     "kind_invalid": "יש לבחור סוג עדכון",
     "content_blank": "יש להזין את תוכן העדכון",
@@ -89,6 +95,7 @@ ANALYSIS_ERRORS = {
     "connection": "לא הצלחנו להתחבר לשירות הניתוח. אפשר לנסות שוב מאוחר יותר.",
     "deleted": "אחד העדכונים נמחק בזמן הניתוח, ולכן הניתוח לא נשמר. אפשר לנתח שוב.",
     "running": "ניתוח של הנושא הזה כבר רץ. אפשר לרענן את הדף בעוד רגע.",
+    "closed": "הנושא סגור, ולכן אי אפשר לנתח אותו. אפשר לפתוח אותו מחדש ולנתח.",
 }
 # Statuses that retrying cannot fix, such as a request the API refuses or an account without credit
 NOT_AVAILABLE_STATUSES = (400, 402)
@@ -132,12 +139,13 @@ def _client():
 
 def _decorate(topic, today):
     days = days_remaining(topic["due_date"], today)
-    level = urgency_level(days)
+    level = display_level(days, topic["status"])
     return {
         **topic,
         "days_text": days_text(days),
-        # display only: the badge already says "היום" / "מחר", so the days text would repeat it
-        "show_days": level not in (TODAY, TOMORROW),
+        # display only: the badge already says "היום" / "מחר", and a closed topic has no countdown
+        "show_days": level not in (TODAY, TOMORROW, CLOSED_LEVEL),
+        "closed": topic["status"] == CLOSED,
         "level": level,
         "label": LEVEL_LABELS[level],
     }
@@ -155,6 +163,7 @@ def _read_form():
     form = {
         "title": request.form.get("title", ""),
         "required_outcome": request.form.get("required_outcome", ""),
+        "milestone": request.form.get("milestone", ""),
         "due": request.form.get("due_date", ""),
     }
     try:
@@ -162,7 +171,7 @@ def _read_form():
     except ValueError:
         return form, None, DATE_ERROR
     try:
-        clean_topic_fields(form["title"], form["required_outcome"])
+        clean_topic_fields(form["title"], form["required_outcome"], form["milestone"])
     except ValueError as exc:
         return form, None, FIELD_ERRORS[str(exc)]
     return form, due_date, None
@@ -174,11 +183,14 @@ def _render_index(status=200, error=None, form=EMPTY_FORM):
     html = render_template(
         "index.html",
         repo_url=REPO_URL,
-        items=items,
+        # open first, then the closed ones under their own heading; each part by due date
+        open_items=[t for t in items if not t["closed"]],
+        closed_items=[t for t in items if t["closed"]],
         error=error,
         form=form,
         max_title=MAX_TITLE_LENGTH,
         max_outcome=MAX_OUTCOME_LENGTH,
+        max_milestone=MAX_MILESTONE_LENGTH,
     )
     return html, status
 
@@ -188,6 +200,7 @@ def _render_edit(topic, status=200, error=None, form=None):
         form = {
             "title": topic["title"],
             "required_outcome": topic["required_outcome"],
+            "milestone": topic["milestone"],
             "due": topic["due_date"].isoformat(),
         }
     html = render_template(
@@ -197,6 +210,7 @@ def _render_edit(topic, status=200, error=None, form=None):
         form=form,
         max_title=MAX_TITLE_LENGTH,
         max_outcome=MAX_OUTCOME_LENGTH,
+        max_milestone=MAX_MILESTONE_LENGTH,
     )
     return html, status
 
@@ -316,7 +330,7 @@ def create():
     if error:
         return _render_index(400, error, form)
 
-    add_topic(_engine(), form["title"], due_date, form["required_outcome"])
+    add_topic(_engine(), form["title"], due_date, form["required_outcome"], form["milestone"])
     return redirect(url_for("main.index"), code=303)
 
 
@@ -357,6 +371,9 @@ def _log_failure(reason, meta=None, request_id=None, status=None):
 @bp.post("/topics/<int:topic_id>/analyze")
 def analyze_route(topic_id):
     topic = _topic_or_404(topic_id)
+    # Before anything else: a closed topic is never sent and never uses the quota
+    if topic["status"] == CLOSED:
+        return _analysis_redirect(topic_id, "closed")
     stored = list_updates(_engine(), topic_id)
     if not stored:
         return _analysis_redirect(topic_id)
@@ -453,8 +470,25 @@ def edit(topic_id):
     if error:
         return _render_edit(topic, 400, error, form)
 
-    update_topic(_engine(), topic_id, form["title"], due_date, form["required_outcome"])
+    update_topic(_engine(), topic_id, form["title"], due_date, form["required_outcome"], form["milestone"])
     return redirect(url_for("main.detail", topic_id=topic_id), code=303)
+
+
+def _set_status(topic_id, status):
+    """POST only, behind CSRF like every form; no confirmation page, since it can be undone with one click."""
+    if not set_topic_status(_engine(), topic_id, status):
+        abort(404)
+    return redirect(url_for("main.detail", topic_id=topic_id), code=303)
+
+
+@bp.post("/topics/<int:topic_id>/close")
+def close(topic_id):
+    return _set_status(topic_id, CLOSED)
+
+
+@bp.post("/topics/<int:topic_id>/reopen")
+def reopen(topic_id):
+    return _set_status(topic_id, OPEN)
 
 
 @bp.get("/topics/<int:topic_id>/delete")

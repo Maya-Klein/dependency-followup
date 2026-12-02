@@ -9,7 +9,8 @@ only. Topics 2-6 also get a saved analysis, taken from one real run of the final
 round (scripts/topicN/eval/); topic 1 has none, so that "analyse" can be shown live.
 No expected (answer key) file is read. All dates are moved by one shift, so the
 distances between them stay as in the scenarios while the urgency levels do not go
-stale. Dates written inside the texts are not changed.
+stale. Dates written inside the texts are not changed. Some topics get a milestone
+(MILESTONES), and one extra topic is closed with a due date that has passed.
 """
 
 import json
@@ -19,9 +20,9 @@ from datetime import timedelta
 
 from dotenv import load_dotenv
 
-from app.core.deadlines import today_in_israel
+from app.core.deadlines import CLOSED, today_in_israel
 from app.storage.db import DEFAULT_DATABASE_URL, get_engine
-from app.storage.repository import add_analysis, add_topic, add_update, get_topic, list_topics
+from app.storage.repository import add_analysis, add_topic, add_update, get_topic, list_topics, set_topic_status
 from scripts.eval_topics import DEFAULT_TODAY, ROOT, load_topic
 
 ENABLE_VARIABLE = "SEED_DEMO_DATA"
@@ -51,6 +52,21 @@ EXTRA_TOPICS = (
     ),
 )
 
+# A closed topic whose due date has passed: it shows that a closed topic is never overdue
+CLOSED_TOPIC = (
+    "מודעה לפתיחה בעיתון",
+    "המודעה לפתיחה אושרה על ידי האוצרת ונשלחה לעיתון לפני סגירת הגיליון.",
+    -5,
+)
+
+# What depends on a topic (the milestone field), for some of the scenarios only.
+# Kept here and not in the scenario files, which stay as they were in stage 5.
+MILESTONES = {
+    "topic1": "הגשת הקטלוג לדפוס",
+    "topic3": "תליית העבודות באולם",
+    "topic4": "השקת הקטלוג בערב הפתיחה",
+}
+
 
 def scenario_title(name):
     """The first line of the scenario file, without its "topic N:" prefix."""
@@ -64,7 +80,7 @@ def insert_topic(engine, topic, title, shift):
 
     Returns (topic id, {update number in the file: update id in the database}).
     """
-    topic_id = add_topic(engine, title, topic.deadline + shift, topic.required_outcome)
+    topic_id = add_topic(engine, title, topic.deadline + shift, topic.required_outcome, MILESTONES.get(topic.name, ""))
     update_ids = {
         update.id: add_update(engine, topic_id, update.kind, update.content, update.entry_date + shift)
         for update in topic.updates
@@ -155,6 +171,8 @@ def seed(engine, today):
         load_sample(engine, sample, today)
     for title, required_outcome, days in EXTRA_TOPICS:
         add_topic(engine, title, today + timedelta(days=days), required_outcome)
+    title, required_outcome, days = CLOSED_TOPIC
+    set_topic_status(engine, add_topic(engine, title, today + timedelta(days=days), required_outcome), CLOSED)
     return True
 
 

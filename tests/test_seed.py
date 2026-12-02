@@ -5,13 +5,16 @@ import pytest
 
 from app.core.deadlines import (
     APPROACHING,
+    CLOSED,
+    CLOSED_LEVEL,
     FAR,
     LEVEL_LABELS,
+    OPEN,
     OVERDUE,
     TODAY,
     TOMORROW,
     days_remaining,
-    urgency_level,
+    display_level,
 )
 from app.storage.repository import (
     USER_SUMMARY,
@@ -40,7 +43,9 @@ EXPECTED_LEVELS = {
     sd.EXTRA_TOPICS[0][0]: TODAY,
     sd.EXTRA_TOPICS[1][0]: TOMORROW,
     sd.EXTRA_TOPICS[2][0]: APPROACHING,
+    sd.CLOSED_TOPIC[0]: CLOSED_LEVEL,
 }
+TOPIC_COUNT = len(EXPECTED_LEVELS)  # 10
 
 
 def _by_title(engine):
@@ -49,7 +54,7 @@ def _by_title(engine):
 
 def _levels(engine, today):
     return {
-        title: urgency_level(days_remaining(topic["due_date"], today))
+        title: display_level(days_remaining(topic["due_date"], today), topic["status"])
         for title, topic in _by_title(engine).items()
     }
 
@@ -58,7 +63,7 @@ def test_loads_the_scenarios_as_written(engine):
     assert sd.seed(engine, SCENARIO_TODAY)
 
     topics = _by_title(engine)
-    assert len(topics) == len(list_topics(engine)) == 9
+    assert len(topics) == len(list_topics(engine)) == TOPIC_COUNT
     for name in sd.SCENARIO_NAMES:
         scenario = load_topic(name)
         assert not TITLES[name].startswith("נושא")
@@ -87,6 +92,20 @@ def test_levels_are_the_same_whenever_it_is_loaded(engine, today):
 
     assert _levels(engine, today) == EXPECTED_LEVELS
     assert set(EXPECTED_LEVELS.values()) == set(LEVEL_LABELS)
+
+
+def test_one_closed_topic_past_its_date_and_some_milestones(engine):
+    sd.seed(engine, SCENARIO_TODAY)
+
+    topics = _by_title(engine)
+    closed = topics[sd.CLOSED_TOPIC[0]]
+    assert closed["due_date"] < SCENARIO_TODAY  # past its date, and still not overdue
+    assert [t["title"] for t in topics.values() if t["status"] == CLOSED] == [sd.CLOSED_TOPIC[0]]
+    assert all(t["status"] == OPEN for title, t in topics.items() if title != sd.CLOSED_TOPIC[0])
+    assert {title: t["milestone"] for title, t in topics.items() if t["milestone"]} == {
+        TITLES[name]: milestone for name, milestone in sd.MILESTONES.items()
+    }
+    assert 2 <= len(sd.MILESTONES) <= 3
 
 
 def test_insert_topic_maps_file_numbers_to_database_ids(engine):
@@ -129,7 +148,7 @@ def test_main_loads_once_when_enabled(db_url, engine, monkeypatch, capsys):
     assert sd.main() == 0
     assert sd.main() == 0
 
-    assert len(list_topics(engine)) == 9
+    assert len(list_topics(engine)) == TOPIC_COUNT
     assert capsys.readouterr().out.splitlines() == [
         "Demo data loaded.",
         "The database already has topics, nothing was loaded.",

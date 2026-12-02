@@ -12,7 +12,17 @@ import pytest
 from sqlalchemy import func, select
 
 from app.storage.db import analysis_calls
-from app.storage.repository import THREAD, add_analysis, add_topic, add_update, delete_update, latest_analysis, list_updates
+from app.core.deadlines import CLOSED
+from app.storage.repository import (
+    THREAD,
+    add_analysis,
+    add_topic,
+    add_update,
+    delete_update,
+    latest_analysis,
+    list_updates,
+    set_topic_status,
+)
 from app.web import create_app
 from app.web import routes
 
@@ -501,3 +511,34 @@ def test_our_side_is_a_clean_list(db_url, monkeypatch):
     monkeypatch.setenv("OUR_SIDE", " תמר, אורי שגב ,,תמר, Tamar ")
 
     assert create_app(db_url).config["OUR_SIDE"] == ["תמר", "אורי שגב", "Tamar"]
+
+
+# --- a closed topic (stage 7) ---
+
+
+def test_a_closed_topic_is_never_sent_and_uses_no_quota(app, db, topic):
+    client = use(app, FakeClient(reply(topic.update_id)))
+    set_topic_status(db, topic.id, CLOSED)
+
+    response = click(app, topic.id)
+
+    assert response.headers["Location"] == f"/topics/{topic.id}?analysis_error=closed#analysis"
+    assert client.calls == []
+    assert calls_recorded(db) == 0
+    assert latest_analysis(db, topic.id) is None
+    html = follow(app, response)
+    assert "הנושא סגור, ולכן אי אפשר לנתח אותו" in html
+    assert "נתח את הנושא" not in html
+
+
+def test_a_closed_topic_is_refused_even_without_a_client(make_app, db_url):
+    app = make_app(our_side="")
+    db = app.config["ENGINE"]
+    topic_id = add_topic(db, "נושא", DUE, "אישור בכתב")
+    add_update(db, topic_id, THREAD, CONTENT, date(2026, 12, 1))
+    set_topic_status(db, topic_id, CLOSED)
+
+    response = click(app, topic_id)
+
+    assert "analysis_error=closed" in response.headers["Location"]
+    assert calls_recorded(db) == 0

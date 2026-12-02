@@ -6,7 +6,8 @@
       <h2 class="section-title">ניתוח העדכונים</h2>
       {% if analysis %}<p class="analysed-on">נותח ב-<bdi>{{ analysis.analysed_on.strftime('%d.%m.%Y') }}</bdi></p>{% endif %}
     </div>
-    {% if updates %}
+    {# A closed topic is not analysed: no button, and the route refuses it too #}
+    {% if updates and not topic.closed %}
     <form class="analyze-form" method="post" action="{{ url_for('main.analyze_route', topic_id=topic.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button type="submit">{% if analysis %}נתח שוב{% else %}נתח את הנושא{% endif %}</button>

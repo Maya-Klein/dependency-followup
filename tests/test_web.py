@@ -3,8 +3,9 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from app.core.deadlines import israel_date
+from app.core.deadlines import CLOSED, OPEN, israel_date
 from app.storage.repository import (
+    MAX_MILESTONE_LENGTH,
     THREAD,
     USER_SUMMARY,
     add_topic,
@@ -13,6 +14,7 @@ from app.storage.repository import (
     get_update,
     list_topics,
     list_updates,
+    set_topic_status,
 )
 from app.web import create_app
 
@@ -963,6 +965,8 @@ HUGE_ID = "9" * 25  # beyond SQLite's integer range
         ("get", "/topics/{topic}/updates/{huge}/delete"),
         ("post", "/topics/{topic}/updates/{huge}/delete"),
         ("get", "/topics/{huge}/updates/{huge}/delete"),
+        ("post", "/topics/{huge}/close"),
+        ("post", "/topics/{huge}/reopen"),
     ],
 )
 def test_an_id_beyond_the_database_range_is_404_not_a_server_error(client, app, method, path):
@@ -972,3 +976,204 @@ def test_an_id_beyond_the_database_range_is_404_not_a_server_error(client, app, 
 
     assert resp.status_code == 404
     assert "הדף לא נמצא" in resp.get_data(as_text=True)
+
+
+# --- status and milestone (stage 7) ---
+
+PAST = "2026-10-01"  # before TODAY: an open topic with this date is overdue
+
+
+def status(app, topic_id):
+    return get_topic(app.config["ENGINE"], topic_id)["status"]
+
+
+def card(html, title):
+    """The list item (or detail header) that holds this title."""
+    start = html.rindex("<li", 0, html.index(title)) if "<li" in html[: html.index(title)] else 0
+    return html[start : html.index("</li>", html.index(title))]
+
+
+def test_close_and_reopen_by_post(client, app):
+    topic_id = add(app, due=PAST)
+
+    resp = client.post(f"/topics/{topic_id}/close")
+    assert resp.status_code == 303
+    assert resp.headers["Location"].endswith(f"/topics/{topic_id}")
+    assert status(app, topic_id) == CLOSED
+    html = client.get(f"/topics/{topic_id}").get_data(as_text=True)
+    assert '<span class="badge">סגור</span>' in html and "פתיחה מחדש" in html
+    assert f'action="/topics/{topic_id}/reopen"' in html
+
+    resp = client.post(f"/topics/{topic_id}/reopen")
+    assert resp.status_code == 303
+    assert status(app, topic_id) == OPEN
+    html = client.get(f"/topics/{topic_id}").get_data(as_text=True)
+    assert '<span class="badge">באיחור</span>' in html and "סגירת הנושא" in html
+
+
+@pytest.mark.parametrize("action", ["close", "reopen"])
+def test_status_routes_are_post_only(client, app, action):
+    topic_id = add(app)
+
+    assert client.get(f"/topics/{topic_id}/{action}").status_code == 405
+    assert status(app, topic_id) == OPEN
+
+
+@pytest.mark.parametrize("action", ["close", "reopen"])
+def test_status_of_a_missing_topic_is_404(client, action):
+    resp = client.post(f"/topics/999/{action}")
+
+    assert resp.status_code == 404
+    assert "הדף לא נמצא" in resp.get_data(as_text=True)
+
+
+@pytest.mark.parametrize("token", [None, "", "not-a-real-token"])
+def test_close_without_valid_token_is_rejected(csrf_app, token):
+    topic_id = add(csrf_app)
+    data = {} if token is None else {"csrf_token": token}
+
+    resp = csrf_app.test_client().post(f"/topics/{topic_id}/close", data=data)
+
+    assert resp.status_code == 400
+    assert status(csrf_app, topic_id) == OPEN
+
+
+def test_close_and_reopen_with_valid_token(csrf_app):
+    topic_id = add(csrf_app)
+    client = csrf_app.test_client()
+
+    token = token_from(client, f"/topics/{topic_id}")
+    assert client.post(f"/topics/{topic_id}/close", data={"csrf_token": token}).status_code == 303
+    assert status(csrf_app, topic_id) == CLOSED
+    token = token_from(client, f"/topics/{topic_id}")
+    assert client.post(f"/topics/{topic_id}/reopen", data={"csrf_token": token}).status_code == 303
+    assert status(csrf_app, topic_id) == OPEN
+
+
+def test_closed_topic_past_its_date_is_never_shown_overdue(client, app):
+    topic_id = add(app, "נושא שנסגר", due=PAST)
+    set_topic_status(app.config["ENGINE"], topic_id, CLOSED)
+
+    index = client.get("/").get_data(as_text=True)
+    item = card(index, "נושא שנסגר")
+    assert 'class="level-closed"' in item
+    assert "סגור" in item and "באיחור" not in item and "לפני" not in item
+    detail = client.get(f"/topics/{topic_id}").get_data(as_text=True)
+    assert "card detail level-closed" in detail
+    assert "באיחור" not in detail and "לפני 17 ימים" not in detail
+    assert "01/10/2026" in detail  # the date is still shown
+
+
+def test_closed_topics_come_last_under_their_own_heading(client, app):
+    closed = add(app, "סגור מוקדם", due="2026-10-01")
+    set_topic_status(app.config["ENGINE"], closed, CLOSED)
+    add(app, "פתוח מאוחר", due="2026-12-30")
+    add(app, "פתוח מוקדם", due="2026-10-20")
+
+    html = client.get("/").get_data(as_text=True)
+
+    heading = html.index('<h3 class="closed-title">סגורים</h3>')
+    assert html.index("פתוח מוקדם") < html.index("פתוח מאוחר") < heading < html.index("סגור מוקדם")
+
+
+def test_no_closed_heading_without_closed_topics(client, app):
+    add(app)
+
+    assert "closed-title" not in client.get("/").get_data(as_text=True)
+
+
+def test_open_topic_with_a_far_date_is_not_overdue(client, app):
+    add(app, "רחוק", due="2026-12-30")
+
+    item = card(client.get("/").get_data(as_text=True), "רחוק")
+    assert 'class="level-far"' in item and "באיחור" not in item
+
+
+def milestone_post(client, path, milestone, title="נושא"):
+    return client.post(
+        path, data={"title": title, "due_date": "2026-10-28", "required_outcome": OUTCOME, "milestone": milestone}
+    )
+
+
+def test_create_with_a_milestone_shows_it_on_the_detail_page_only(client, app):
+    resp = milestone_post(client, "/", "  הגשת הקטלוג לדפוס  ")
+    assert resp.status_code == 303
+    topic = list_topics(app.config["ENGINE"])[0]
+    assert topic["milestone"] == "הגשת הקטלוג לדפוס"
+
+    detail = client.get(f"/topics/{topic['id']}").get_data(as_text=True)
+    assert '<span class="milestone-label">תלוי בזה:</span> הגשת הקטלוג לדפוס' in detail
+    assert "הגשת הקטלוג לדפוס" not in client.get("/").get_data(as_text=True)
+
+
+def test_no_milestone_line_when_empty(client, app):
+    topic_id = add(app)
+
+    assert "תלוי בזה" not in client.get(f"/topics/{topic_id}").get_data(as_text=True)
+
+
+def test_milestone_field_in_the_forms(client, app):
+    topic_id = add_topic(app.config["ENGINE"], "נושא", date(2026, 10, 28), OUTCOME, "אבן דרך קיימת")
+
+    assert "מה תלוי בנושא הזה? (לא חובה)" in client.get("/").get_data(as_text=True)
+    edit_page = client.get(f"/topics/{topic_id}/edit").get_data(as_text=True)
+    assert "מה תלוי בנושא הזה? (לא חובה)" in edit_page
+    assert 'name="milestone" value="אבן דרך קיימת"' in edit_page
+    assert f'maxlength="{MAX_MILESTONE_LENGTH}"' in edit_page
+
+
+def test_html_in_the_milestone_is_shown_as_text(client, app):
+    topic_id = add_topic(app.config["ENGINE"], "נושא", date(2026, 10, 28), OUTCOME, "<script>alert(1)</script>")
+
+    detail = client.get(f"/topics/{topic_id}").get_data(as_text=True)
+    edit_page = client.get(f"/topics/{topic_id}/edit").get_data(as_text=True)
+
+    for html in (detail, edit_page):
+        assert "<script>alert(1)</script>" not in html
+        assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+
+
+def test_edit_saves_the_milestone(client, app):
+    topic_id = add(app)
+
+    resp = milestone_post(client, f"/topics/{topic_id}/edit", "תליית העבודות")
+
+    assert resp.status_code == 303
+    assert get_topic(app.config["ENGINE"], topic_id)["milestone"] == "תליית העבודות"
+
+
+@pytest.mark.parametrize("path", ["/", "/topics/{id}/edit"])
+def test_too_long_milestone_is_rejected_and_kept_in_the_form(client, app, path):
+    topic_id = add_topic(app.config["ENGINE"], "מקורי", date(2026, 10, 28), OUTCOME, "ישנה")
+    too_long = "מ" * (MAX_MILESTONE_LENGTH + 1)
+
+    resp = milestone_post(client, path.format(id=topic_id), too_long, title="חדש")
+
+    html = resp.get_data(as_text=True)
+    assert resp.status_code == 400
+    assert f"ארוך מדי (עד {MAX_MILESTONE_LENGTH} תווים)" in html
+    assert f'value="{too_long}"' in html
+    assert [(t["title"], t["milestone"]) for t in list_topics(app.config["ENGINE"])] == [("מקורי", "ישנה")]
+
+
+def test_editing_a_closed_topic_keeps_it_closed_and_saves_the_milestone(client, app):
+    topic_id = add(app, due=PAST)
+    set_topic_status(app.config["ENGINE"], topic_id, CLOSED)
+
+    resp = milestone_post(client, f"/topics/{topic_id}/edit", "השקת הקטלוג", title="שם חדש")
+
+    assert resp.status_code == 303
+    topic = get_topic(app.config["ENGINE"], topic_id)
+    assert (topic["title"], topic["status"], topic["milestone"]) == ("שם חדש", CLOSED, "השקת הקטלוג")
+
+
+def test_a_closed_topic_still_takes_updates(client, app):
+    topic_id = add(app)
+    set_topic_status(app.config["ENGINE"], topic_id, CLOSED)
+
+    resp = client.post(
+        f"/topics/{topic_id}/updates", data={"kind": THREAD, "content": "מייל אחרי הסגירה", "entry_date": TODAY.isoformat()}
+    )
+
+    assert resp.status_code == 303
+    assert [u["content"] for u in list_updates(app.config["ENGINE"], topic_id)] == ["מייל אחרי הסגירה"]

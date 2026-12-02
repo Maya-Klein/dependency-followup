@@ -15,8 +15,13 @@
     <bdi class="due">{{ topic.due_date.strftime('%d/%m/%Y') }}</bdi>
     {% if topic.show_days %}<bdi class="days">{{ topic.days_text }}</bdi>{% endif %}
   </div>
+  {% if topic.milestone %}<p class="milestone"><span class="milestone-label">תלוי בזה:</span> {{ topic.milestone|clean_bidi }}</p>{% endif %}
   <div class="actions">
     <a class="btn" href="{{ url_for('main.edit_form', topic_id=topic.id) }}">עריכת הנושא</a>
+    <form class="status-form" method="post" action="{{ url_for('main.reopen' if topic.closed else 'main.close', topic_id=topic.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn">{% if topic.closed %}פתיחה מחדש{% else %}סגירת הנושא{% endif %}</button>
+    </form>
     <a class="btn btn-danger" href="{{ url_for('main.delete_confirm', topic_id=topic.id) }}">מחיקת הנושא</a>
   </div>
 </section>
