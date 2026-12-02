@@ -541,7 +541,7 @@ def test_detail_without_updates_shows_empty_message_and_collapsed_form(client, a
 
     assert "היסטוריית עדכונים" in html
     assert "אין עדכונים עדיין" in html
-    assert '<details class="add-update">' in html
+    assert '<details class="add-update" id="add-update">' in html
 
 
 def test_form_has_two_unchecked_radios_with_required_labels_and_today_as_default_date(client, app):
@@ -562,7 +562,8 @@ def test_add_update_redirects_and_it_is_listed(client, app):
     resp = post_update(client, topic_id, THREAD, "הספק אישר")
 
     assert resp.status_code == 303
-    assert resp.headers["Location"].endswith(f"/topics/{topic_id}")
+    # the history is below the analysis, so the redirect lands on it
+    assert resp.headers["Location"].endswith(f"/topics/{topic_id}#updates")
     assert "הספק אישר" in client.get(f"/topics/{topic_id}").get_data(as_text=True)
 
 
@@ -594,7 +595,7 @@ def test_invalid_or_missing_kind_is_rejected_and_text_kept(client, app, kind):
     assert resp.status_code == 400
     assert "יש לבחור סוג עדכון" in html
     assert "הטקסט שנשאר" in html
-    assert '<details class="add-update" open>' in html
+    assert '<details class="add-update" id="add-update" open>' in html
     assert updates_of(app, topic_id) == []
 
 

@@ -349,7 +349,8 @@ def add_update_route(topic_id):
         return _render_detail(topic, 400, error, form)
 
     add_update(_engine(), topic_id, kind, content, entry_date)
-    return redirect(url_for("main.detail", topic_id=topic_id), code=303)
+    # The history is below the analysis now, so land on it and not at the top of the page
+    return redirect(url_for("main.detail", topic_id=topic_id, _anchor="updates"), code=303)
 
 
 def _analysis_redirect(topic_id, error=None):
