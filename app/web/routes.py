@@ -288,6 +288,8 @@ def _render_detail(topic, status=200, error=None, form=None):
         TAG_LABELS=TAG_LABELS,
         WHO_LABELS=WHO_LABELS,
         error=error,
+        # ?add=1 renders the add-update form open (no JavaScript); the value is never echoed
+        open_form=request.args.get("add") == "1",
         form=form or _update_form(today),
         today=today,
         THREAD=THREAD,
@@ -347,7 +349,8 @@ def add_update_route(topic_id):
         return _render_detail(topic, 400, error, form)
 
     add_update(_engine(), topic_id, kind, content, entry_date)
-    return redirect(url_for("main.detail", topic_id=topic_id), code=303)
+    # The history is below the analysis now, so land on it and not at the top of the page
+    return redirect(url_for("main.detail", topic_id=topic_id, _anchor="updates"), code=303)
 
 
 def _analysis_redirect(topic_id, error=None):

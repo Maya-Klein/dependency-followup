@@ -153,6 +153,8 @@ fieldset.radios { display: grid; gap: 0; margin: 0; padding: 0; border: 0; min-w
 .analysis { display: grid; gap: 12px; margin-top: 32px; }
 .analysis p, .analysis h3, .analysis ul, .analysis blockquote { margin: 0; }
 .analysis-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
+.analysis-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.analysis-actions .btn { min-height: 44px; }
 /* The global form style is a card; the analyse button is just a button */
 form.analyze-form { display: block; padding: 0; border: 0; background: none; }
 .analyze-form button { min-height: 44px; padding: 0 20px; }

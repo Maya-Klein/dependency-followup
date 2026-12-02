@@ -82,7 +82,8 @@ def page(app, topic_id):
 
 def analysis_part(html):
     start = html.index('<section class="analysis"')
-    return html[start:]
+    end = html.index('<section class="updates-section"')  # the analysis now comes before the history
+    return html[start:end]
 
 
 def full_sample(db):
@@ -355,3 +356,67 @@ def test_reopening_brings_back_the_button(app, db):
     set_topic_status(db, topic_id, OPEN)
 
     assert "נתח את הנושא" in page(app, topic_id)
+
+
+def test_the_analysis_comes_before_the_update_history(app, db):
+    topic_id, _, _ = full_sample(db)
+
+    html = page(app, topic_id)
+
+    assert html.index('<section class="analysis"') < html.index('id="updates"')
+
+
+def test_add_update_button_opens_the_form_without_javascript(app, db):
+    topic_id, _, _ = make_topic(db)
+
+    html = page(app, topic_id)
+    assert f'href="/topics/{topic_id}?add=1#add-update"' in html
+    assert '<details class="add-update" id="add-update">' in html  # closed by default
+
+    opened = app.test_client().get(f"/topics/{topic_id}?add=1").get_data(as_text=True)
+    assert '<details class="add-update" id="add-update" open>' in opened
+
+
+@pytest.mark.parametrize("value", ["x", "0", "", "true", "1x"])
+def test_any_other_add_value_does_not_open_the_form(app, db, value):
+    topic_id, _, _ = make_topic(db)
+
+    html = app.test_client().get(f"/topics/{topic_id}", query_string={"add": value}).get_data(as_text=True)
+
+    assert '<details class="add-update" id="add-update">' in html  # exactly, so without "open"
+
+
+def test_saving_an_update_returns_to_the_history_not_the_top(app, db):
+    topic_id, _, _ = make_topic(db)
+
+    response = app.test_client().post(
+        f"/topics/{topic_id}/updates",
+        data={"kind": THREAD, "content": "עוד מייל", "entry_date": TODAY.isoformat()},
+    )
+
+    assert response.status_code == 303
+    assert response.headers["Location"].endswith(f"/topics/{topic_id}#updates")
+
+
+def test_add_update_button_shows_on_a_closed_topic_and_with_no_updates(app, db):
+    empty = add_topic(db, "ריק", DUE, "אישור")
+    closed, _, _ = make_topic(db)
+    set_topic_status(db, closed, CLOSED)
+
+    for topic_id in (empty, closed):
+        html = page(app, topic_id)
+        assert "הוספת עדכון</a>" in html
+        assert "analyze-form" not in html  # and there is still no analyse button
+
+
+def test_old_notice_is_a_warning_right_after_the_heading_before_the_counts(app, db):
+    topic_id, _, _ = full_sample(db)
+    add_update(db, topic_id, THREAD, "עוד מייל", TODAY)
+
+    part = analysis_part(page(app, topic_id))
+
+    assert '<p class="notice warning">' + OLD in part
+    assert part.index("ניתוח העדכונים") < part.index(OLD) < part.index('class="counts"')
+    # a row of its own: it is not inside the header (the heading and the buttons)
+    head = part[part.index('<div class="analysis-head">') : part.index(OLD)]
+    assert head.count("<div") == head.count("</div>")
