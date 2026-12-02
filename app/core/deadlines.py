@@ -12,6 +12,13 @@ APPROACHING = "approaching"
 TOMORROW = "tomorrow"
 TODAY = "today"
 OVERDUE = "overdue"
+# Not an urgency level: the neutral mark of a closed topic
+CLOSED_LEVEL = "closed"
+
+# A topic's status, set by hand
+OPEN = "open"
+CLOSED = "closed"
+STATUSES = (OPEN, CLOSED)
 
 LEVEL_LABELS = {
     FAR: "בהמשך",
@@ -19,6 +26,7 @@ LEVEL_LABELS = {
     TOMORROW: "מחר",
     TODAY: "היום",
     OVERDUE: "באיחור",
+    CLOSED_LEVEL: "סגור",
 }
 
 
@@ -63,3 +71,13 @@ def urgency_level(days):
     if days == 0:
         return TODAY
     return OVERDUE
+
+
+def display_level(days, status):
+    """The mark a topic is shown with: a closed topic is neutral and never overdue.
+
+    It takes no analysis, so an analysis cannot change the mark.
+    """
+    if status == CLOSED:
+        return CLOSED_LEVEL
+    return urgency_level(days)

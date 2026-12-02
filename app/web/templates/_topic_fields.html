@@ -8,3 +8,6 @@
 <label>מועד יעד
   <input type="date" name="due_date" value="{{ form.due }}" required>
 </label>
+<label>מה תלוי בנושא הזה? (לא חובה)
+  <input type="text" name="milestone" value="{{ form.milestone }}" maxlength="{{ max_milestone }}">
+</label>

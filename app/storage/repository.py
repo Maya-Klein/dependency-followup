@@ -2,11 +2,13 @@ from datetime import datetime, timezone
 
 from sqlalchemy import delete, func, insert, literal, select, update
 
+from app.core.deadlines import STATUSES
 from app.storage.db import analyses, analysis_calls, topics, updates
 
 
 MAX_TITLE_LENGTH = 200
 MAX_OUTCOME_LENGTH = 2000
+MAX_MILESTONE_LENGTH = 200
 
 # By form, not by channel: pasted written text vs. the user's own words about something said aloud
 THREAD = "thread"
@@ -18,10 +20,14 @@ MAX_UPDATE_LENGTHS = {THREAD: 200000, USER_SUMMARY: 5000}
 MAX_ID = 2**63 - 1
 
 
-def clean_topic_fields(title, required_outcome):
-    """Trim and validate; ValueError's message is the code of the first problem found."""
+def clean_topic_fields(title, required_outcome, milestone=""):
+    """Trim and validate; ValueError's message is the code of the first problem found.
+
+    The milestone may be empty.
+    """
     title = (title or "").strip()
     required_outcome = (required_outcome or "").strip()
+    milestone = (milestone or "").strip()
     if not title:
         raise ValueError("title_blank")
     if len(title) > MAX_TITLE_LENGTH:
@@ -30,16 +36,20 @@ def clean_topic_fields(title, required_outcome):
         raise ValueError("outcome_blank")
     if len(required_outcome) > MAX_OUTCOME_LENGTH:
         raise ValueError("outcome_too_long")
-    return title, required_outcome
+    if len(milestone) > MAX_MILESTONE_LENGTH:
+        raise ValueError("milestone_too_long")
+    return title, required_outcome, milestone
 
 
-def add_topic(engine, title, due_date, required_outcome):
-    title, required_outcome = clean_topic_fields(title, required_outcome)
+def add_topic(engine, title, due_date, required_outcome, milestone=""):
+    """A new topic is always open."""
+    title, required_outcome, milestone = clean_topic_fields(title, required_outcome, milestone)
     with engine.begin() as conn:
         result = conn.execute(
             insert(topics).values(
                 title=title,
                 required_outcome=required_outcome,
+                milestone=milestone,
                 due_date=due_date,
                 created_at=datetime.now(timezone.utc).replace(tzinfo=None),
             )
@@ -61,15 +71,29 @@ def get_topic(engine, topic_id):
     return dict(row) if row else None
 
 
-def update_topic(engine, topic_id, title, due_date, required_outcome):
-    """Returns False if the topic does not exist."""
-    title, required_outcome = clean_topic_fields(title, required_outcome)
+def update_topic(engine, topic_id, title, due_date, required_outcome, milestone):
+    """Returns False if the topic does not exist. The status is not changed here.
+
+    milestone has no default, so a call that leaves it out fails instead of erasing it.
+    """
+    title, required_outcome, milestone = clean_topic_fields(title, required_outcome, milestone)
     with engine.begin() as conn:
         result = conn.execute(
             update(topics)
             .where(topics.c.id == topic_id)
-            .values(title=title, required_outcome=required_outcome, due_date=due_date)
+            .values(title=title, required_outcome=required_outcome, milestone=milestone, due_date=due_date)
         )
+    return result.rowcount > 0
+
+
+def set_topic_status(engine, topic_id, status):
+    """Close or reopen. Returns False if the topic does not exist; an unknown status raises ValueError."""
+    if status not in STATUSES:
+        raise ValueError("status_invalid")
+    if topic_id > MAX_ID:
+        return False
+    with engine.begin() as conn:
+        result = conn.execute(update(topics).where(topics.c.id == topic_id).values(status=status))
     return result.rowcount > 0
 
 

@@ -2,7 +2,18 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from app.core.deadlines import days_remaining, days_text, today_in_israel, urgency_level
+from app.core.deadlines import (
+    CLOSED,
+    CLOSED_LEVEL,
+    LEVEL_LABELS,
+    OPEN,
+    OVERDUE,
+    days_remaining,
+    days_text,
+    display_level,
+    today_in_israel,
+    urgency_level,
+)
 
 
 @pytest.mark.parametrize(
@@ -64,3 +75,31 @@ def test_today_in_israel_after_utc_evening_is_next_day():
 def test_today_in_israel_midday_same_day():
     now = datetime(2026, 10, 18, 12, 0, tzinfo=timezone.utc)
     assert today_in_israel(now) == date(2026, 10, 18)
+
+
+# --- status (stage 7) ---
+
+
+@pytest.mark.parametrize("days", [-365, -30, -1, 0, 1, 3, 6, 100])
+def test_closed_is_neutral_and_never_overdue(days):
+    assert display_level(days, CLOSED) == CLOSED_LEVEL
+    assert display_level(days, CLOSED) != OVERDUE
+
+
+@pytest.mark.parametrize("days", [6, 30, 365])
+def test_open_with_a_far_date_is_not_overdue(days):
+    assert display_level(days, OPEN) == "far"
+
+
+@pytest.mark.parametrize("days", list(range(-40, 41)))
+def test_open_follows_the_urgency_level(days):
+    assert display_level(days, OPEN) == urgency_level(days)
+
+
+def test_open_past_its_date_is_overdue():
+    assert display_level(-1, OPEN) == OVERDUE
+
+
+def test_closed_has_its_own_label():
+    assert LEVEL_LABELS[CLOSED_LEVEL] == "סגור"
+    assert CLOSED_LEVEL not in (urgency_level(d) for d in range(-40, 41))

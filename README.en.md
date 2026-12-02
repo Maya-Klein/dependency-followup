@@ -20,12 +20,13 @@ A web app in Hebrew (right to left), suited to mobile and desktop. Python, Flask
 - Saves topics: a title, a required outcome and a deadline. A topic can be edited, and deleted after a confirmation page.
 - Computes in code how many days remain (calendar days, Israel time), and marks each topic with one of five urgency levels, with a colour and a label. "היום" (today) and "באיחור" (overdue) stand out more, with a coloured background on the card.
 - Shows the topics in a list sorted by deadline, with a detail page for each topic.
+- Closes and reopens a topic with one click. A closed topic is marked "סגור" (closed) in grey, and is never shown as overdue, even when its deadline has passed. In the list it comes after the open topics, under the heading "סגורים" (closed). Updates can still be added to it, but it cannot be analysed.
+- Each topic has an optional field, "מה תלוי בנושא הזה" (what depends on this topic: a milestone or a task in the project, up to 200 characters). It is shown on the detail page in a line "תלוי בזה" (depends on this).
 - Keeps a dated update history for each topic, of two kinds: correspondence pasted from an email or WhatsApp (up to 200,000 characters), or a summary of a conversation, meeting or phone call (up to 5,000), so that what was said out loud also enters the picture. An update is never overwritten or edited. An update entered by mistake can be deleted, after a confirmation.
 - Analyses all of a topic's updates with AI: it breaks the required outcome down into the parts needed for it to be complete, and sets for each part a state and what is still missing in it, based on quotes from the updates. The analysis starts with a click on "נתח את הנושא" (analyse the topic; "נתח שוב", analyse again, after the first analysis), is saved, and is shown on the topic page: a row for each part of the required outcome, with the state, what is missing, and the quotes it rests on (every row is closed by default, and each quote links to the update it comes from). Parts that cannot be assessed from the updates are shown in a separate block, "לא ניתן להעריך" (cannot be assessed), and are counted in the summary line, but are not a state. If the topic or the updates changed after the analysis, a notice is shown that the analysis was made before the latest changes and may be out of date (in code and docs: "old analysis", `is_stale`).
 - Treats pasted correspondence as information and not as instructions. An instruction that appears inside an update is not carried out, and is shown as a warning.
 
-**Planned later in the project:**
-- Open/closed status for a topic (stage 7).
+**Does not:** compute the effect of a topic on other tasks. The milestone is a text field, not an entity with its own date.
 
 **Decided against:** a password login for the deployed site (1.12). In its place there is a daily quota of analysis calls (see "Deployment"), and the data on the site is invented.
 
@@ -142,11 +143,12 @@ The project is built in small stages, following the plan in [`docs/plan.md`](doc
 5. The AI analysis of the updates, isolated, with tests in code and an evaluation (see "Evaluating the analysis").
 6. Connecting the analysis to the app: storing the analyses, showing them on the topic page, an "analyse" button with a daily quota, security headers, and sample data with ready-made analyses.
 
+7. Open/closed status, and a "what depends on this topic" field (a milestone).
+
 A deployment to a server (Railway), with sample data, is also done (see "Deployment"). It was moved ahead of the end of stage 6.
 
 **Next:**
 
-7. Open/closed status and a milestone.
 8. A gate 3 decision paragraph and an overall check. (The seed, `scripts/seed.py`, and its tests are already done.)
 9. An accessibility check.
 
@@ -224,7 +226,7 @@ The environment variables to set in Railway:
 - `SEED_DEMO_DATA` (the value `1`)
 - `ANTHROPIC_API_KEY`, `OUR_SIDE` and `ANALYSIS_DAILY_LIMIT` (on the site: `3`), which turn on the "analyse" button
 
-The sample data: nine topics across all five urgency levels. Topics 2–6 have a ready-made analysis (one run from the final round of the evaluation, chosen with no selection by result), and topic 1 (copyright, invented) has none, so that "analyse" can be run in a live demonstration. An analysis is a paid call, and the daily quota on the site is low on purpose.
+The sample data: ten topics. Nine are open, across all five urgency levels, and one is closed with a deadline that has passed. Three of the topics have a "תלוי בזה" (depends on this) line. Topics 2–6 have a ready-made analysis (one run from the final round of the evaluation, chosen with no selection by result), and topic 1 (copyright, invented) has none, so that "analyse" can be run in a live demonstration. An analysis is a paid call, and the daily quota on the site is low on purpose.
 
 ## Tests
 
@@ -344,6 +346,7 @@ The design was made in Stitch (project "מעקב תלויות – שער 1 (סו
 - **Update history (stage 4):** an area on the detail page, designed in Stitch (mobile only) in two variants for marking the kind of an update; the variant without a tag was chosen. A correspondence is marked only by a line at its edge, and a summary by the word "סיכום" in small grey next to the date. The form is collapsed, and closes through "סגירה" (close) or "ביטול" (cancel). Error messages across the app are quiet: dark text, a thin red line at the edge and a very light background.
 
 - **The analysis area (stage 6):** designed in Stitch (mobile only, with data from a real analysis) and approved (`docs/design/analysis-mobile.png`). Several things changed in the implementation: "findings" is called "quotes", the button is "נתח את הנושא" and then "נתח שוב", all rows are closed by default, and "לא ניתן להעריך" is a separate block. The warnings, the "old analysis" notice and the failure messages were built in code in the same style. The home page header has the product name, a sentence that explains what it does, and a note that the data on the site is sample data.
+- **Status and milestone (stage 7):** built in code from the existing components, without Stitch, and approved from the screenshots. A closed topic has a grey bar and badge. The detail page's action row has a "סגירת הנושא" (close the topic) or "פתיחה מחדש" (reopen) button, and a "תלוי בזה" line appears under the deadline.
 
 Screenshots of the running app, from `docs/screenshots/` (Windows 11, Edge, mobile at 390 px wide and desktop at 1280 px wide, with the sample data of the seed, no API call):
 

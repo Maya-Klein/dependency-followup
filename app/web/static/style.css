@@ -63,6 +63,11 @@ button:hover { background: var(--primary-hover); }
 .level-today { --bar: #A33E14; --tint: #FBEDE6; --badge-bg: #A33E14; --badge-ink: #fff; }
 .level-overdue { --bar: #D32F2F; --tint: #FDE7E7; --badge-bg: #D32F2F; --badge-ink: #fff; }
 .level-overdue .pill { font-weight: 600; }
+/* Closed: a neutral grey, outside the urgency scale */
+.level-closed { --bar: #9AA3AD; --tint: #fff; --badge-bg: #ECEEF1; --badge-ink: #3A4450; }
+/* The closed topics come after the open ones, under a small heading */
+.lists { display: grid; gap: 12px; align-content: start; }
+.closed-title { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--muted); }
 
 /* Topic detail, edit and delete pages: a narrow column even on desktop */
 main.narrow { max-width: 40rem; }
@@ -84,7 +89,13 @@ a.title:focus-visible::after { outline: 2px solid var(--primary); outline-offset
 .detail-title { margin: 0; font-size: 24px; font-weight: 600; overflow-wrap: anywhere; }
 .card-title { margin: 0; font-size: 17px; font-weight: 600; }
 .outcome { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.actions { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+/* The close / reopen form sits in the actions row as a plain button, without the form card */
+.status-form { display: contents; }
+.status-form button { min-height: 40px; padding: 0 16px; }
+/* What depends on this topic (the milestone), under the date line */
+.milestone { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.milestone .milestone-label { font-weight: 500; color: var(--muted); }
 .btn, .cancel { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--field); border-radius: 8px; background: transparent; color: #3A4450; font-weight: 500; text-decoration: none; }
 .btn:hover { background: var(--bg); }
 .btn-danger, .btn-danger:hover { border-color: var(--err); background: transparent; color: var(--err); }
