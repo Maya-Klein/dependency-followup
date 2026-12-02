@@ -10,6 +10,8 @@
     <form class="analyze-form" method="post" action="{{ url_for('main.analyze_route', topic_id=topic.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button type="submit">{% if analysis %}נתח שוב{% else %}נתח את הנושא{% endif %}</button>
+      {# Empty until the script fills it, so a screen reader announces the change #}
+      <p class="sr-only" id="analyze-status" role="status" aria-live="polite"></p>
     </form>
     {% endif %}
   </div>

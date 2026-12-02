@@ -139,6 +139,8 @@ fieldset.radios { display: grid; gap: 0; margin: 0; padding: 0; border: 0; min-w
 form.analyze-form { display: block; padding: 0; border: 0; background: none; }
 .analyze-form button { min-height: 44px; padding: 0 20px; }
 .analyze-form button:disabled { opacity: .7; cursor: progress; }
+/* Read by screen readers only */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .analysis .empty { margin: 0; text-align: start; }
 .analysis ul { list-style: none; padding: 0; }
 .analysed-on, .counts { font-size: 14px; color: var(--muted); }

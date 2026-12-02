@@ -1,7 +1,9 @@
 """The "נתח" button: POST /topics/<id>/analyze with a fake client. No call to the API anywhere."""
 import json
 import logging
+import re
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 
 import anthropic
@@ -14,6 +16,7 @@ from app.storage.repository import THREAD, add_analysis, add_topic, add_update, 
 from app.web import create_app
 from app.web import routes
 
+ROOT = Path(__file__).resolve().parent.parent
 TODAY = date(2026, 12, 2)
 DUE = date(2026, 12, 20)
 CONTENT = "שלום תמר, האישור נשלח בכתב אתמול."
@@ -113,9 +116,13 @@ def connection_error():
     return anthropic.APIConnectionError(request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"))
 
 
-def auth_error():
+def status_error(cls, status):
     request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
-    return anthropic.AuthenticationError("bad key", response=httpx.Response(401, request=request), body=None)
+    return cls("api said no", response=httpx.Response(status, request=request), body=None)
+
+
+def auth_error():
+    return status_error(anthropic.AuthenticationError, 401)
 
 
 # --- success ---
@@ -183,6 +190,10 @@ def test_the_button_and_the_form(app, topic):
     assert "נתח את הנושא" in html
     assert 'name="csrf_token"' in html
     assert '<script src="/static/analyze.js" defer></script>' in html
+    # An empty live region that the script fills, so a screen reader announces the waiting
+    assert '<p class="sr-only" id="analyze-status" role="status" aria-live="polite"></p>' in html
+    script = (ROOT / "app" / "web" / "static" / "analyze.js").read_text(encoding="utf-8")
+    assert 'form.querySelector("#analyze-status")' in script and "status.textContent" in script
 
 
 def test_no_updates_no_button_and_no_call(app, db):
@@ -227,10 +238,16 @@ FAILURES = [
     (dict(text="not json"), "התשובה של המודל לא הייתה שלמה או תקינה"),
     (dict(error=connection_error()), "לא הצלחנו להתחבר לשירות הניתוח"),
     (dict(error=auth_error()), "הניתוח לא זמין כרגע באתר הזה"),
+    # Retrying cannot fix these (for example "credit balance too low" is a 400), and each try uses the quota
+    (dict(error=status_error(anthropic.BadRequestError, 400)), "הניתוח לא זמין כרגע באתר הזה"),
+    (dict(error=status_error(anthropic.APIStatusError, 402)), "הניתוח לא זמין כרגע באתר הזה"),
+    (dict(error=status_error(anthropic.RateLimitError, 429)), "לא הצלחנו להתחבר לשירות הניתוח"),
+    (dict(error=status_error(anthropic.InternalServerError, 500)), "לא הצלחנו להתחבר לשירות הניתוח"),
 ]
+FAILURE_IDS = ["refusal", "max_tokens", "bad_json", "connection", "auth", "400", "402", "429", "500"]
 
 
-@pytest.mark.parametrize("fake, message", FAILURES, ids=["refusal", "max_tokens", "bad_json", "connection", "auth"])
+@pytest.mark.parametrize("fake, message", FAILURES, ids=FAILURE_IDS)
 def test_failure_shows_a_message_and_keeps_the_old_analysis(app, db, topic, fake, message, caplog):
     empty = {"items": [], "injection_warnings": [], "not_assessable": [], "not_read": [], "direction_warnings": []}
     old = add_analysis(db, topic.id, empty, {}, "תמר", [topic.update_id], "אישור בכתב", DUE)
@@ -252,7 +269,17 @@ def test_the_log_has_the_reason_the_request_id_and_the_tokens_only(app, topic, c
     with caplog.at_level(logging.WARNING):
         click(app, topic.id)
 
-    assert "reason=max_tokens request_id=req_test input_tokens=1200 output_tokens=800" in caplog.text
+    assert "reason=max_tokens status=None request_id=req_test input_tokens=1200 output_tokens=800" in caplog.text
+
+
+def test_the_log_has_the_status_of_an_api_error(app, topic, caplog):
+    use(app, FakeClient(error=status_error(anthropic.BadRequestError, 400)))
+
+    with caplog.at_level(logging.WARNING):
+        click(app, topic.id)
+
+    assert "reason=BadRequestError status=400" in caplog.text
+    assert "api said no" not in caplog.text  # the text of the error is not logged
 
 
 def test_an_update_deleted_during_the_call_is_not_quoted(app, db, topic):
@@ -264,6 +291,71 @@ def test_an_update_deleted_during_the_call_is_not_quoted(app, db, topic):
     assert len(client.calls) == 1
     assert "אחד העדכונים נמחק בזמן הניתוח" in html
     assert latest_analysis(db, topic.id) is None
+
+
+def test_the_topic_deleted_during_the_call_saves_nothing_and_does_not_crash(app, db, topic):
+    from app.storage.repository import delete_topic
+
+    client = use(app, FakeClient(reply(topic.update_id), before=lambda: delete_topic(db, topic.id)))
+
+    response = click(app, topic.id)
+
+    assert response.status_code == 303 and len(client.calls) == 1
+    assert latest_analysis(db, topic.id) is None
+    assert app.test_client().get(response.headers["Location"]).status_code == 404  # the topic is gone
+
+
+def test_an_update_added_during_the_call_makes_the_analysis_old(app, db, topic):
+    use(app, FakeClient(reply(topic.update_id), before=lambda: add_update(db, topic.id, THREAD, "חדש", TODAY)))
+
+    html = follow(app, click(app, topic.id))
+
+    assert latest_analysis(db, topic.id)["update_ids"] == [topic.update_id]  # what it was run against
+    assert "הניתוח נעשה לפני השינויים האחרונים בנושא" in html
+
+
+# --- one analysis of a topic at a time ---
+
+
+def test_a_second_click_while_one_runs_makes_no_second_call(app, db, topic):
+    second = []
+    client = use(app, FakeClient(reply(topic.update_id), before=lambda: second.append(click(app, topic.id))))
+
+    click(app, topic.id)
+
+    assert len(client.calls) == 1 and calls_recorded(db) == 1  # one paid call, one quota use
+    assert second[0].headers["Location"].endswith("?analysis_error=running#analysis")
+    assert "ניתוח של הנושא הזה כבר רץ" in follow(app, second[0])
+
+
+def test_the_topic_is_free_again_after_a_failure_and_after_a_success(app, db, topic):
+    use(app, FakeClient(error=connection_error()))
+    click(app, topic.id)
+    second = use(app, FakeClient(reply(topic.update_id)))
+
+    click(app, topic.id)
+    click(app, topic.id)
+
+    assert len(second.calls) == 2
+    assert calls_recorded(db) == 3
+
+
+def test_a_different_topic_is_not_blocked(app, db, topic):
+    other = add_topic(db, "אחר", DUE, "אישור בכתב")
+    other_update = add_update(db, other, THREAD, CONTENT, date(2026, 12, 1))
+    results = []
+    client = use(app, FakeClient(reply(topic.update_id), before=lambda: None))
+
+    def during():
+        client.before = None
+        client.response = FakeClient(reply(other_update)).response
+        results.append(click(app, other))
+
+    client.before = during
+    click(app, topic.id)
+
+    assert len(client.calls) == 2
+    assert results[0].headers["Location"] == f"/topics/{other}#analysis"
 
 
 # --- the quota ---
@@ -344,17 +436,24 @@ def test_without_a_key_nothing_is_called(app, db, topic, monkeypatch):
     assert created == [] and calls_recorded(db) == 0
 
 
-def test_the_client_has_no_retries_and_a_timeout_under_gunicorns(app, monkeypatch):
+def test_the_client_has_no_retries_and_is_created_once(app, monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-real-key")
     created = []
     monkeypatch.setattr(routes.anthropic, "Anthropic", lambda **kwargs: created.append(kwargs) or "client")
 
     with app.app_context():
         assert routes._client() == "client"
-        assert routes._client() == "client"  # created once
+        assert routes._client() == "client"
 
-    assert created == [{"timeout": 150, "max_retries": 0}]
-    assert 150 < 180
+    assert created == [{"timeout": routes.ANALYSIS_TIMEOUT_SECONDS, "max_retries": 0}]
+
+
+def test_the_client_timeout_is_under_the_one_gunicorn_has():
+    start = json.loads((ROOT / "railpack.json").read_text(encoding="utf-8"))["deploy"]["startCommand"]
+    gunicorn_timeout = int(re.search(r"--timeout (\d+)", start).group(1))
+
+    assert routes.ANALYSIS_TIMEOUT_SECONDS < gunicorn_timeout
+    assert "--workers 1" in start  # the one-at-a-time guard is per process
 
 
 # --- settings ---

@@ -1,4 +1,5 @@
 import os
+import threading
 from datetime import date
 from types import SimpleNamespace
 
@@ -85,7 +86,28 @@ ANALYSIS_ERRORS = {
     "incomplete": "התשובה של המודל לא הייתה שלמה או תקינה, ולכן לא נשמרה. אפשר לנסות שוב.",
     "connection": "לא הצלחנו להתחבר לשירות הניתוח. אפשר לנסות שוב מאוחר יותר.",
     "deleted": "אחד העדכונים נמחק בזמן הניתוח, ולכן הניתוח לא נשמר. אפשר לנתח שוב.",
+    "running": "ניתוח של הנושא הזה כבר רץ. אפשר לרענן את הדף בעוד רגע.",
 }
+# Statuses that retrying cannot fix, such as a request the API refuses or an account without credit
+NOT_AVAILABLE_STATUSES = (400, 402)
+
+# Topics whose analysis is running now. A second click on the same topic (a double click, a second tab)
+# would be a second paid call. This is per process: it holds because the site runs one gunicorn worker.
+_running = set()
+_running_lock = threading.Lock()
+
+
+def _claim(topic_id):
+    with _running_lock:
+        if topic_id in _running:
+            return False
+        _running.add(topic_id)
+        return True
+
+
+def _release(topic_id):
+    with _running_lock:
+        _running.discard(topic_id)
 # One call per click, and shorter than gunicorn's 180 seconds, so the page is answered before the worker is cut
 ANALYSIS_TIMEOUT_SECONDS = 150
 
@@ -316,12 +338,13 @@ def _analysis_redirect(topic_id, error=None):
     return redirect(url_for("main.detail", topic_id=topic_id, _anchor="analysis", **args), code=303)
 
 
-def _log_failure(reason, meta=None, request_id=None):
-    """Only the reason, the request id and the token counts: never the text or the key."""
+def _log_failure(reason, meta=None, request_id=None, status=None):
+    """Only the reason, the HTTP status, the request id and the token counts: never the text or the key."""
     meta = meta or {}
     current_app.logger.warning(
-        "analysis failed: reason=%s request_id=%s input_tokens=%s output_tokens=%s",
+        "analysis failed: reason=%s status=%s request_id=%s input_tokens=%s output_tokens=%s",
         reason,
+        status,
         request_id or meta.get("request_id"),
         meta.get("input_tokens"),
         meta.get("output_tokens"),
@@ -335,10 +358,19 @@ def analyze_route(topic_id):
     if not stored:
         return _analysis_redirect(topic_id)
 
-    config = current_app.config
     client = _client()
-    if not config["OUR_SIDE"] or client is None:
+    if not current_app.config["OUR_SIDE"] or client is None:
         return _analysis_redirect(topic_id, "not_configured")
+    if not _claim(topic_id):
+        return _analysis_redirect(topic_id, "running")
+    try:
+        return _analyze_and_save(topic, stored, client)
+    finally:
+        _release(topic_id)
+
+
+def _analyze_and_save(topic, stored, client):
+    topic_id, config = topic["id"], current_app.config
     # The call is recorded before it is sent: a call that fails still costs money
     today = today_in_israel()
     if not reserve_analysis_call(_engine(), topic_id, today, config["ANALYSIS_DAILY_LIMIT"]):
@@ -353,11 +385,14 @@ def analyze_route(topic_id):
     except AnalysisError as error:
         _log_failure(error.reason, error.meta)
         return _analysis_redirect(topic_id, "refusal" if error.reason == "refusal" else "incomplete")
-    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as error:
-        _log_failure(type(error).__name__, request_id=getattr(error, "request_id", None))
-        return _analysis_redirect(topic_id, "not_configured")
     except anthropic.APIError as error:
-        _log_failure(type(error).__name__, request_id=getattr(error, "request_id", None))
+        status = getattr(error, "status_code", None)
+        _log_failure(type(error).__name__, request_id=getattr(error, "request_id", None), status=status)
+        # Retrying cannot fix a refused request, a bad key or an account without credit, and each try uses the quota
+        if isinstance(error, (anthropic.AuthenticationError, anthropic.PermissionDeniedError)) or (
+            status in NOT_AVAILABLE_STATUSES
+        ):
+            return _analysis_redirect(topic_id, "not_configured")
         return _analysis_redirect(topic_id, "connection")
     except ValueError:
         _log_failure("invalid_input")
