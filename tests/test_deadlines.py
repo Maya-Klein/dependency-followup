@@ -11,9 +11,15 @@ from app.core.deadlines import (
     days_remaining,
     days_text,
     display_level,
+    format_display_date,
     today_in_israel,
     urgency_level,
 )
+
+
+def test_dates_are_shown_with_dots_and_two_digits():
+    assert format_display_date(date(2026, 3, 4)) == "04.03.2026"
+    assert format_display_date(date(2026, 11, 27)) == "27.11.2026"
 
 
 @pytest.mark.parametrize(

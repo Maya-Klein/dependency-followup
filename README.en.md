@@ -22,6 +22,7 @@ A web app in Hebrew (right to left), suited to mobile and desktop. Python, Flask
 - Shows the topics in a list sorted by deadline, with a detail page for each topic.
 - Closes and reopens a topic with one click. A closed topic is marked "סגור" (closed) in grey, and is never shown as overdue, even when its deadline has passed. In the list it comes after the open topics, under the heading "סגורים" (closed). Updates can still be added to it, but it cannot be analysed.
 - Each topic has an optional field, "מה תלוי בנושא הזה" (what depends on this topic: a milestone or a task in the project, up to 200 characters). It is shown on the detail page in a line "תלוי בזה" (depends on this).
+- Shows every date in one format (`27.11.2026`), and links at the bottom of every page to an accessibility statement, "הצהרת נגישות" (`/accessibility`), which describes what was checked, how to use the keyboard and what is not accessible.
 - Keeps a dated update history for each topic, of two kinds: correspondence pasted from an email or WhatsApp (up to 200,000 characters), or a summary of a conversation, meeting or phone call (up to 5,000), so that what was said out loud also enters the picture. An update is never overwritten or edited. An update entered by mistake can be deleted, after a confirmation.
 - Analyses all of a topic's updates with AI: it breaks the required outcome down into the parts needed for it to be complete, and sets for each part a state and what is still missing in it, based on quotes from the updates. The analysis starts with a click on "נתח את הנושא" (analyse the topic; "נתח שוב", analyse again, after the first analysis), is saved, and is shown on the topic page: a row for each part of the required outcome, with the state, what is missing, and the quotes it rests on (every row is closed by default, and each quote links to the update it comes from). Parts that cannot be assessed from the updates are shown in a separate block, "לא ניתן להעריך" (cannot be assessed), and are counted in the summary line, but are not a state. If the topic or the updates changed after the analysis, a notice is shown that the analysis was made before the latest changes and may be out of date (in code and docs: "old analysis", `is_stale`).
 - Treats pasted correspondence as information and not as instructions. An instruction that appears inside an update is not carried out, and is shown as a warning.
@@ -124,6 +125,9 @@ The comparison is based on the tools' documentation only (monday.com was checked
 - An analysis takes up to about two and a half minutes (measured on one topic on the site), and while waiting only "מנתח…" (analysing…) is shown, with no time estimate. After a failure the screen does not say that the previous analysis was kept.
 - The "analysing…" button (`static/analyze.js`) and the jump from a quote to its update (`:target`) were checked by hand only, with no automated browser tests. Everything else is tested through the server (the test client).
 
+**In accessibility:**
+- Only a quick check was made (04.12.2026): Lighthouse, a keyboard pass and 200% zoom, in Chrome and in an emulated mobile view. No screen reader, other browser or real device was tested, and there is no claim of compliance with Israeli Standard 5568. There is no skip-to-content link, and the order of the parts in a date field is set by the browser and device settings.
+
 **In the data:**
 - An update is not edited, on purpose, so that the history does not change without it being visible. A wrong update can be deleted, after a confirmation. The deletion is not recorded anywhere, so it is final. Logging deletions is on the "later" list.
 - There is no tool that updates the data structure between versions (migrations). After a change to the structure, such as adding a field, you need to delete the local data file (`data/app.db`) and start over.
@@ -147,10 +151,10 @@ The project is built in small stages, following the plan in [`docs/plan.md`](doc
 
 A deployment to a server (Railway), with sample data, is also done (see "Deployment"). It was moved ahead of the end of stage 6.
 
-**Next:**
+8. Sample data (`scripts/seed.py`) with its tests, and the gate 3 decision paragraph.
+9. A quick accessibility check, an accessibility statement and one date format.
 
-8. A gate 3 decision paragraph and an overall check. (The seed, `scripts/seed.py`, and its tests are already done.)
-9. An accessibility check.
+**Next:** the submission screenshots and a last pass over the docs.
 
 ## Installation
 
