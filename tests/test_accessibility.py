@@ -1,4 +1,5 @@
 """The one date format, the LRM lines, the accessibility statement and the cheap fixes from the quick check."""
+import re
 from datetime import date
 
 import pytest
@@ -125,6 +126,9 @@ def test_repeated_links_are_named_by_the_date_of_their_update(app, client):
 
     html = get(client, f"/topics/{topic_id}")
 
+    assert re.search(r"נותח ב-<bdi>\d\d\.\d\d\.\d{4}</bdi>", html)
+    assert re.search(r"הוזן ב-<bdi>\d\d\.\d\d\.\d{4}</bdi>", html)
+    assert "בעדכון מ-<bdi>02.03.2026</bdi>" in html
     assert 'aria-label="מחיקה של העדכון מ-02.03.2026">מחיקה</a>' in html
     assert html.count('aria-label="לעדכון מ-02.03.2026">לעדכון</a>') == 3
 
