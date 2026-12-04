@@ -57,11 +57,18 @@ def test_every_screen_shows_dates_with_dots(app, client):
         assert "09/03/2026" not in html and "02/03/2026" not in html
 
 
-@pytest.mark.parametrize("mark", [LRM, RLM, LRM + RLM])
-def test_marks_at_the_start_of_each_line_are_dropped_for_display(mark):
+@pytest.mark.parametrize("mark", [LRM, LRM + LRM])
+def test_lrm_at_the_start_of_each_line_is_dropped_for_display(mark):
     text = f"{mark}[23.11.2026, 14:05] אלון: שלום\n{mark}[23.11.2026, 14:06] אלון: תודה"
 
     assert clean_bidi(text) == "[23.11.2026, 14:05] אלון: שלום\n[23.11.2026, 14:06] אלון: תודה"
+
+
+def test_a_hebrew_line_that_opens_with_rlm_and_a_latin_word_keeps_it_and_stays_right_to_left():
+    text = f"{RLM}PDF נשלח לספק\n{RLM}PDF התקבל"
+
+    assert clean_bidi(text) == text  # without the RLM, "P" would make each line left to right
+    assert clean_bidi(f"{LRM}{RLM}PDF נשלח") == f"{RLM}PDF נשלח"
 
 
 def test_an_english_line_and_a_mark_inside_a_line_are_left_alone():
@@ -89,6 +96,8 @@ def test_the_statement_has_its_four_parts_and_a_way_to_report(client):
         assert f"<h2>{heading}</h2>" in html
     assert 'href="https://github.com/Maya-Klein/dependency-followup/issues"' in html
     assert "אין כאן טענה לעמידה בתקן ישראלי 5568" in html
+    not_done = html.split("<h2>מה לא הונגש או לא נבדק</h2>")[1].split("<h2>")[0]
+    assert 'אחרי הקישור "הוספת עדכון" המיקוד לא עובר לטופס' in not_done
     assert "@" not in html  # no e-mail address on a public page
 
 

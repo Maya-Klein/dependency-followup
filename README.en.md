@@ -126,7 +126,7 @@ The comparison is based on the tools' documentation only (monday.com was checked
 - The "analysing…" button (`static/analyze.js`) and the jump from a quote to its update (`:target`) were checked by hand only, with no automated browser tests. Everything else is tested through the server (the test client).
 
 **In accessibility:**
-- Only a quick check was made (04.12.2026): Lighthouse, a keyboard pass and 200% zoom, in Chrome and in an emulated mobile view. No screen reader, other browser or real device was tested, and there is no claim of compliance with Israeli Standard 5568. There is no skip-to-content link, a form error message is not linked to its field, and the order of the parts in a date field is set by the browser and device settings.
+- Only a quick check was made (04.12.2026): Lighthouse, a keyboard pass and 200% zoom, in Chrome and in an emulated mobile view. No screen reader, other browser or real device was tested, and there is no claim of compliance with Israeli Standard 5568. There is no skip-to-content link, a form error message is not linked to its field, after the "הוספת עדכון" (add update) link the focus does not move to the form (the next Tab reaches its top), and the order of the parts in a date field is set by the browser and device settings.
 
 **In the data:**
 - An update is not edited, on purpose, so that the history does not change without it being visible. A wrong update can be deleted, after a confirmation. The deletion is not recorded anywhere, so it is final. Logging deletions is on the "later" list.
