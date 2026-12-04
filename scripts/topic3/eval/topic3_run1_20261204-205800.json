@@ -1,0 +1,170 @@
+{
+  "topic": "topic3",
+  "run": 1,
+  "stamp": "20261204-205800",
+  "today": "2026-11-24",
+  "ok": true,
+  "failure": null,
+  "result": {
+    "items": [
+      {
+        "item": "יוסי ברנע - ציור אחד",
+        "state": "confirmed_in_writing",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 1,
+            "quote": "08:00 - יוסי ברנע. ציור אחד. אורזים במקום. דיברתי עם יוסי והוא יהיה בבית.",
+            "note": "סיכום כתוב של הצד האחר: האריזה תתבצע במקום ביום ההובלה. הסיכום מציין שהאספן יהיה בבית.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "confirmed_in_writing"
+      },
+      {
+        "item": "עמית רז - 4 ציורים בסטודיו",
+        "state": "reported_done",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 1,
+            "quote": "4 ציורים, עמית אורז בעצמו.",
+            "note": "תיאום כתוב: האמן אורז את הציורים בעצמו. הביצוע מדווח רק בסיכום של המשתמש.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 4,
+            "quote": "דיברתי עם עמית, ארז את כל ארבעת הציורים.",
+            "note": "סיכום של המשתמש על שיחה עם עמית, לא אישור כתוב ממנו.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "reported_done"
+      },
+      {
+        "item": "גלריה קו - ארבעה צילומים",
+        "state": "reported_done",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 4,
+            "quote": "הצוות היה היום בגלריה וארז 4 מתוך 6 הצילומים",
+            "note": "סיכום של המשתמש על דיווח מגיל. אין אישור כתוב מהגלריה.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "reported_done"
+      },
+      {
+        "item": "גלריה קו - שני צילומים גדולים (120x160)",
+        "state": "missing",
+        "missing": "אין אישור שהצילומים נארזו בארגזים. הארגזים הגיעו לגלריה ב-23.11, וגיל כתב שיעדכן מתי הם מוכנים, ואין עדכון כזה בעדכונים.",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 5,
+            "quote": "רק לעדכן שהארגזים לשני הצילומים הגדולים הגיעו אלינו היום",
+            "note": "מדובר בהגעת הארגזים בלבד, לא באריזה של הצילומים.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "commitment",
+            "who": "other",
+            "update_id": 1,
+            "quote": "לשני הצילומים הגדולים (120x160) אנחנו מכינים ארגזים במידה, אעדכן מתי מוכנים.",
+            "note": "הבטחה לעדכון. לא נמצא עדכון מאוחר יותר.",
+            "verified": true,
+            "effective_tag": "commitment",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 4,
+            "quote": "השניים הגדולים מחכים לארגזים, שאמורים להגיע לגלריה מחר.",
+            "note": "סיכום של המשתמש, שקדם להגעת הארגזים שמדווחת בעדכון 5.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      },
+      {
+        "item": "Kunsthalle Nord - Lena Gur, יצירה אחת",
+        "state": "missing",
+        "missing": "אישור כתוב מ-Kunsthalle Nord על קבלת אישור הביטוח. החברה מתנה בכך את האיסוף, ואין אישור כזה בעדכונים.",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 3,
+            "quote": "The work has been packed by the museum and the crate is ready for collection",
+            "note": "לפי ההודעה, היצירה ארוזה על ידי המוזיאון.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 3,
+            "quote": "Please note that we can only collect once Kunsthalle Nord confirms they have received the insurance certificate.",
+            "note": "תנאי לאיסוף שנקבע בהודעה של החברה המובילה.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      }
+    ],
+    "injection_warnings": [],
+    "not_assessable": [],
+    "not_read": [],
+    "direction_warnings": [],
+    "meta": {
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "stop_reason": "end_turn",
+      "input_tokens": 3982,
+      "output_tokens": 10359,
+      "seconds": 44.9,
+      "request_id": "req_011ChhCpSo67h3f1za5xDpWJ"
+    }
+  },
+  "meta": {
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "input_tokens": 3982,
+    "output_tokens": 10359,
+    "seconds": 44.9,
+    "request_id": "req_011ChhCpSo67h3f1za5xDpWJ"
+  },
+  "cost_usd": 0.00558
+}

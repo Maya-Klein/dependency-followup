@@ -1,0 +1,170 @@
+{
+  "topic": "topic3",
+  "run": 2,
+  "stamp": "20261204-205800",
+  "today": "2026-11-24",
+  "ok": true,
+  "failure": null,
+  "result": {
+    "items": [
+      {
+        "item": "יוסי ברנע - ציור אחד",
+        "state": "confirmed_in_writing",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 1,
+            "quote": "אורזים במקום",
+            "note": "גיל (ארט-ליין) כתב שהאריזה תתבצע במקום ביום ההובלה",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "reported",
+            "who": "other",
+            "update_id": 1,
+            "quote": "דיברתי עם יוסי והוא יהיה בבית",
+            "note": "דיווח שני מכתיבו של גיל על שיחה עם יוסי",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "confirmed_in_writing"
+      },
+      {
+        "item": "עמית רז - ארבעה ציורים",
+        "state": "reported_done",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 4,
+            "quote": "ארז את כל ארבעת הציורים",
+            "note": "סיכום של המשתמשת מהשיחה עם עמית; לא התקבל אישור כתוב מעמית על אריזת הציורים",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 2,
+            "quote": "ציוד האריזה הגיע 👍",
+            "note": "מאשר רק הגעת ציוד האריזה, לא אריזת הציורים",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "reported_done"
+      },
+      {
+        "item": "גלריה קו - ארבעה צילומים ממוסגרים",
+        "state": "reported_done",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 4,
+            "quote": "וארז 4 מתוך 6 הצילומים",
+            "note": "סיכום של המשתמשת לפי דיווח של גיל; מדובר בארבעה מתוך שישה צילומים בלבד",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "reported_done"
+      },
+      {
+        "item": "גלריה קו - שני צילומים גדולים (120x160)",
+        "state": "missing",
+        "missing": "לא התקבל אישור כתוב שהצילומים נארזו בארגזים; בכתב התקבל רק שהארגזים הגיעו לגלריה",
+        "findings": [
+          {
+            "tag": "commitment",
+            "who": "other",
+            "update_id": 1,
+            "quote": "אעדכן מתי מוכנים",
+            "note": "הבטחה של גיל לעדכן כשייכנו מוכנים; לא התקבל עדכון כזה",
+            "verified": true,
+            "effective_tag": "commitment",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 5,
+            "quote": "שהארגזים לשני הצילומים הגדולים הגיעו אלינו היום",
+            "note": "מאשר הגעת הארגזים לגלריה בלבד, לא את אריזת הצילומים בתוכם",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      },
+      {
+        "item": "קונסטהאלה נורד - לנה גור, יצירה אחת",
+        "state": "missing",
+        "missing": "אישור של Kunsthalle Nord על קבלת אישור הביטוח לא מתועד; לפי הכותב האיסוף מתאפשר רק לאחר אישור זה",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 3,
+            "quote": "The work has been packed by the museum and the crate is ready for collection",
+            "note": "כתוב באנגלית; מדווח שהיצירה ארוזה על ידי המוזיאון והארגז מוכן לאיסוף",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 3,
+            "quote": "we can only collect once Kunsthalle Nord confirms they have received the insurance certificate",
+            "note": "כתוב באנגלית; תנאי שחברת ההובלה מציבה לפני האיסוף",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      }
+    ],
+    "injection_warnings": [],
+    "not_assessable": [],
+    "not_read": [],
+    "direction_warnings": [],
+    "meta": {
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "stop_reason": "end_turn",
+      "input_tokens": 3982,
+      "output_tokens": 8007,
+      "seconds": 36.5,
+      "request_id": "req_011ChhCskzo4ut1bGgALAo6k"
+    }
+  },
+  "meta": {
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "input_tokens": 3982,
+    "output_tokens": 8007,
+    "seconds": 36.5,
+    "request_id": "req_011ChhCskzo4ut1bGgALAo6k"
+  },
+  "cost_usd": 0.0044
+}

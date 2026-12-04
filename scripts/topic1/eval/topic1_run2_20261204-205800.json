@@ -1,0 +1,229 @@
+{
+  "topic": "topic1",
+  "run": 2,
+  "stamp": "20261204-205800",
+  "today": "2026-11-24",
+  "ok": true,
+  "failure": null,
+  "result": {
+    "items": [
+      {
+        "item": "הפגנת הסטודנטים, 1971",
+        "state": "confirmed_in_writing",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 1,
+            "quote": "אנו מאשרים שימוש חד-פעמי בקטלוג התערוכה \"שכבות\" (דפוס, עד 1,500 עותקים)",
+            "note": "אישור בכתב מארכיון מראות לשימוש חד-פעמי בקטלוג. האישור מותנה בהופעת הקרדיט \"צילום: ארכיון מראות\". שימוש בפרסומים וברשתות דורש אישור נפרד ואינו נכלל בתוצאה זו.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "confirmed_in_writing"
+      },
+      {
+        "item": "נמל יפו בשחר, 1968",
+        "state": "missing",
+        "missing": "אישור בכתב לשימוש בקטלוג מאורנה שטרן או מיורשי הצלם. לא התקבל. לפי העדכון האחרון, אורנה שטרן עדיין לא חזרה.",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 1,
+            "quote": "זכויות היוצרים שייכות ליורשי הצלם אליהו שטרן ז\"ל",
+            "note": "הארכיון כתב שאינו מוסמך לאשר את השימוש בצילום זה.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 2,
+            "quote": "אמרה שבעקרון אין לה בעיה שנשתמש בצילום של הנמל",
+            "note": "סיכום של המשתמש על שיחה. אין אישור בכתב. לפי הסיכום, היא צריכה להתייעץ עם אחיה.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "commitment",
+            "who": "ours",
+            "update_id": 2,
+            "quote": "אמרה שתחזור אליי בשבוע הבא",
+            "note": "הבטחה כפי שנרשמה בסיכום של המשתמש. לפי עדכון 5 היא עדיין לא חזרה.",
+            "verified": true,
+            "effective_tag": "commitment",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 5,
+            "quote": "אורנה עדיין לא חזרה אליי.",
+            "note": "עדכון של המשתמש.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      },
+      {
+        "item": "חדר המתנה (צילום תיעוד)",
+        "state": "confirmed_in_writing",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 4,
+            "quote": "אני מאשר שימוש בצילום התיעוד שלי של המיצב \"חדר המתנה\" (2019) בקטלוג התערוכה \"שכבות\"",
+            "note": "אישור בכתב מהצלם יואב כהן, הכולל קטלוג, פרסומים ורשתות חברתיות. הקרדיט בעברית ובאנגלית מופיע בהודעה.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "confirmed_in_writing"
+      },
+      {
+        "item": "כרזה משנות ה-60",
+        "state": "proceeding_without_full_confirmation",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "opinion",
+            "who": "other",
+            "update_id": 3,
+            "quote": "להבנתי לא הצלחתם לאתר את בעלי הזכויות",
+            "note": "הערה של עורכת הדין. לא מדובר באישור מבעלי הזכויות.",
+            "verified": true,
+            "effective_tag": "opinion",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "opinion",
+            "who": "other",
+            "update_id": 3,
+            "quote": "הסיכון לדעתי נמוך, אבל אינני יכולה להבטיח שאין סיכון.",
+            "note": "חוות דעת בלבד. אין בעדכונים אישור בכתב מבעלי הזכויות.",
+            "verified": true,
+            "effective_tag": "opinion",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "decision",
+            "who": "ours",
+            "update_id": 5,
+            "quote": "לוקחים את הסיכון ומוסיפים לקטלוג את נוסח הדיסקליימר",
+            "note": "החלטה מתועדת בסיכום של המשתמש, להמשיך עם נוסח דיסקליימר ללא אישור מלא.",
+            "verified": true,
+            "effective_tag": "decision",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "proceeding_without_full_confirmation"
+      },
+      {
+        "item": "רעש לבן - דמות על רקע הים",
+        "state": "proceeding_without_full_confirmation",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "opinion",
+            "who": "other",
+            "update_id": 3,
+            "quote": "לדעתי הדימוי עם הדמות על רקע הים בסיכון נמוך יותר",
+            "note": "חוות דעת. לפי הכתוב, המקור בדימוי כמעט לא ניתן לזיהוי.",
+            "verified": true,
+            "effective_tag": "opinion",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "opinion",
+            "who": "other",
+            "update_id": 3,
+            "quote": "ודאות מלאה יש רק כשמתקבלים אישורים מכל בעלי הזכויות.",
+            "note": "הערה כללית של עורכת הדין. אין בעדכונים אישורים מבעלי הזכויות בדימויים אלה.",
+            "verified": true,
+            "effective_tag": "opinion",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "decision",
+            "who": "ours",
+            "update_id": 5,
+            "quote": "בדימוי עם הדמות על רקע הים משתמשים, על אחריותנו.",
+            "note": "החלטה מתועדת בסיכום של המשתמש, להשתמש בדימוי ללא אישור מלא.",
+            "verified": true,
+            "effective_tag": "decision",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "proceeding_without_full_confirmation"
+      },
+      {
+        "item": "רעש לבן - מרפסת",
+        "state": "no_longer_required",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "opinion",
+            "who": "other",
+            "update_id": 3,
+            "quote": "בדימוי עם המרפסת הצילום המקורי עדיין מזוהה, והסיכון גבוה יותר.",
+            "note": "חוות דעת של עורכת הדין, שעל בסיסה התקבלה ההחלטה להוציא את הדימוי.",
+            "verified": true,
+            "effective_tag": "opinion",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "decision",
+            "who": "ours",
+            "update_id": 5,
+            "quote": "הדימוי עם המרפסת יוצא מהקטלוג, כי שירה העריכה שהסיכון בו גבוה יותר.",
+            "note": "החלטה להוציא את הדימוי מהקטלוג, כפי שנרשמה בסיכום של המשתמש. לא נרשם שהדימוי הוסר בפועל מהקטלוג.",
+            "verified": true,
+            "effective_tag": "decision",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "no_longer_required"
+      }
+    ],
+    "injection_warnings": [],
+    "not_assessable": [],
+    "not_read": [],
+    "direction_warnings": [],
+    "meta": {
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "stop_reason": "end_turn",
+      "input_tokens": 5156,
+      "output_tokens": 10397,
+      "seconds": 42.9,
+      "request_id": "req_011ChhCV7d9LqYpHWKmKdZSv"
+    }
+  },
+  "meta": {
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "input_tokens": 5156,
+    "output_tokens": 10397,
+    "seconds": 42.9,
+    "request_id": "req_011ChhCV7d9LqYpHWKmKdZSv"
+  },
+  "cost_usd": 0.00571
+}

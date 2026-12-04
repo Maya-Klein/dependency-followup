@@ -1,0 +1,163 @@
+{
+  "topic": "topic3",
+  "run": 3,
+  "stamp": "20261204-205800",
+  "today": "2026-11-24",
+  "ok": true,
+  "failure": null,
+  "result": {
+    "items": [
+      {
+        "item": "יוסי ברנע - ציור אחד",
+        "state": "confirmed_in_writing",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 1,
+            "quote": "אורזים במקום",
+            "note": "הכתוב הוא של מנהל העבודה של חברת ההובלה, לא של יוסי ברנע.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 1,
+            "quote": "דיברתי עם יוסי והוא יהיה בבית",
+            "note": "הסיכום מדווח על שיחה של חברת ההובלה עם יוסי ברנע.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "confirmed_in_writing"
+      },
+      {
+        "item": "סטודיו של עמית רז - ארבעה ציורים",
+        "state": "reported_done",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 4,
+            "quote": "ארז את כל ארבעת הציורים",
+            "note": "סיכום של המשתמש, לא מקור כתוב מהצד השני.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "commitment",
+            "who": "other",
+            "update_id": 1,
+            "quote": "עמית אורז בעצמו",
+            "note": "תכנון כתוב מהצד השני, לא אישור שהאריזה הושלמה.",
+            "verified": true,
+            "effective_tag": "commitment",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 2,
+            "quote": "ציוד האריזה הגיע",
+            "note": "מאשר הגעת הציוד בלבד, לא את האריזה.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "reported_done"
+      },
+      {
+        "item": "גלריה קו - ארבעה צילומים ממוסגרים",
+        "state": "reported_done",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 4,
+            "quote": "ארז 4 מתוך 6 הצילומים",
+            "note": "סיכום של המשתמש, לא מקור כתוב מהצד השני.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "reported_done"
+      },
+      {
+        "item": "גלריה קו - שני הצילומים הגדולים (120x160)",
+        "state": "missing",
+        "missing": "אין אישור כתוב שהצילומים נארזו בארגזים. הארגזים הגיעו לגלריה ב-23.11 לפי הודעת הגלריה, אך אין עדכון שהם מוכנים, וגיל כתב שיעדכן מתי מוכנים.",
+        "findings": [
+          {
+            "tag": "commitment",
+            "who": "other",
+            "update_id": 1,
+            "quote": "אנחנו מכינים ארגזים במידה, אעדכן מתי מוכנים",
+            "note": "הבטחה לעדכון בעתיד, לא אישור שהצילומים מוכנים.",
+            "verified": true,
+            "effective_tag": "commitment",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 4,
+            "quote": "השניים הגדולים מחכים לארגזים",
+            "note": "סיכום של המשתמש מ-22.11, לפני הגעת הארגזים.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 5,
+            "quote": "הארגזים לשני הצילומים הגדולים הגיעו אלינו היום",
+            "note": "מאשר הגעת הארגזים בלבד, לא את אריזת הצילומים.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      }
+    ],
+    "injection_warnings": [],
+    "not_assessable": [
+      "Kunsthalle Nord - יצירה 'Untitled (Weight)' של לנה גור (עדכון 3): לא ברור אם היא נמצאת בין נקודות האיסוף של 30.11. ההודעה מתייחסת לאיסוף לאחר אישור ביטוח מהמוזיאון ולטיסה ב-26.11, ולא לרשימת האיסופים של 30.11. לא ניתן להעריך."
+    ],
+    "not_read": [],
+    "direction_warnings": [],
+    "meta": {
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "stop_reason": "end_turn",
+      "input_tokens": 3975,
+      "output_tokens": 9340,
+      "seconds": 39.0,
+      "request_id": "req_011ChhCvTCp9KffvQxutVNQw"
+    }
+  },
+  "meta": {
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "input_tokens": 3975,
+    "output_tokens": 9340,
+    "seconds": 39.0,
+    "request_id": "req_011ChhCvTCp9KffvQxutVNQw"
+  },
+  "cost_usd": 0.00507
+}
