@@ -1,0 +1,243 @@
+{
+  "topic": "topic2",
+  "run": 1,
+  "stamp": "20261204-205800",
+  "today": "2026-11-24",
+  "ok": true,
+  "failure": null,
+  "result": {
+    "items": [
+      {
+        "item": "Kunsthalle Nord – הסכם השאלה",
+        "state": "confirmed_in_writing",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 2,
+            "quote": "Please find attached the countersigned loan agreement.",
+            "note": "הקובץ המצורף עצמו לא נבדק; הנתון לפי הכתוב בדוא\"ל של הצד השני מ-19.11.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 3,
+            "quote": "Signed for the Lender: Dr. Erik Holm, Director, Kunsthalle Nord",
+            "note": "שורת חתימה בגוף המסמך; המסמך עצמו לא נבדק.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "ours",
+            "update_id": 3,
+            "quote": "Signed for the Borrower: Tamar, Production Manager",
+            "note": "חתימה מצד שלנו; היא אינה אישור של הצד השני.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "confirmed_in_writing"
+      },
+      {
+        "item": "Kunsthalle Nord – תנאי משלוח",
+        "state": "missing",
+        "missing": "תעודת ביטוח nail-to-nail על שם Kunsthalle Nord; אין במקורות אישור שנשלחה.",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 2,
+            "quote": "As per clause 9, shipment can only take place after we receive the nail-to-nail insurance certificate naming Kunsthalle Nord as beneficiary.",
+            "note": "תנאי משלוח שקבעה המשאילה.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 2,
+            "quote": "Please send it before collection.",
+            "note": "בקשה לשלוח את התעודה לפני האיסוף.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      },
+      {
+        "item": "Kunsthalle Nord – תנאי תצוגה",
+        "state": "missing",
+        "missing": "המשאילה טרם השיבה סופית אם תדרוש מחסום או שומר בחדר; הקונסרבטורית טרם אישרה.",
+        "findings": [
+          {
+            "tag": "opinion",
+            "who": "other",
+            "update_id": 2,
+            "quote": "A plinth should be fine, but our conservator may ask for a barrier or a guard in the room. I'll check with her and come back to you.",
+            "note": "הצגה על פודיום נראית מקובלת לדעת הצד השני, אך השאלה על מחסום או שומר נשארה פתוחה.",
+            "verified": true,
+            "effective_tag": "opinion",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "ours",
+            "update_id": 2,
+            "quote": "The work will be on a plinth, no vitrine.",
+            "note": "הודעה שלנו על אופן התצוגה.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      },
+      {
+        "item": "גלריה קו – הסכם השאלה",
+        "state": "missing",
+        "missing": "ההסכם טרם נחתם; מיכל כתבה בעדכון 6 שיש הערות על הקרדיט ואולי על הביטוח, וההערות טרם נשלחו.",
+        "findings": [
+          {
+            "tag": "opinion",
+            "who": "other",
+            "update_id": 6,
+            "quote": "יש לנו כמה הערות על הסעיף של הקרדיט ואולי גם על הביטוח",
+            "note": "ההסכם טרם נחתם לפי הכתוב מהצד השני.",
+            "verified": true,
+            "effective_tag": "opinion",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "commitment",
+            "who": "other",
+            "update_id": 6,
+            "quote": "נשלח לך בהמשך השבוע",
+            "note": "הערות שהובטחו; אין בכתב עדיין הערות שנשלחו.",
+            "verified": true,
+            "effective_tag": "commitment",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "reported",
+            "who": "other",
+            "update_id": 4,
+            "quote": "ומיכל אמרה לה שאין שום בעיה עם ההשאלה ושנקבל את ההסכם חתום בימים הקרובים.",
+            "note": "נמסר מפי נועה בסיכום של המשתמש ולא בכתב; לא ברור מהעדכון אם זו אותה מיכל של גלריה קו. עדכון 6 מאוחר ממנו ומציין הערות.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      },
+      {
+        "item": "גלריה קו – תנאי משלוח",
+        "state": "missing",
+        "missing": "אין במקורות כל מידע על תנאי המשלוח שקבעה גלריה קו.",
+        "findings": [],
+        "note": null,
+        "model_state": "missing"
+      },
+      {
+        "item": "גלריה קו – תנאי תצוגה",
+        "state": "missing",
+        "missing": "אין במקורות כל מידע על תנאי התצוגה שקבעה גלריה קו.",
+        "findings": [],
+        "note": null,
+        "model_state": "missing"
+      },
+      {
+        "item": "יוסי ברנע – הסכם השאלה",
+        "state": "reported_done",
+        "missing": "מסמך ההסכם החתום עצמו, בחתימת שני הצדדים; אין בעדכונים צילום כתוב של ההסכם החתום, ואין אישור כתוב שהצד שלנו חתם.",
+        "findings": [
+          {
+            "tag": "commitment",
+            "who": "other",
+            "update_id": 1,
+            "quote": "סגור. תשלחי לי את ההסכם ואחתום",
+            "note": "התחייבות לחתימה, נאמרה לפני שההסכם נשלח; אין במקורות אישור ששלחנו אותו.",
+            "verified": true,
+            "effective_tag": "commitment",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "reported",
+            "who": "other",
+            "update_id": 5,
+            "quote": "אמר שחתם על ההסכם וישלח לי צילום שלו מחר.",
+            "note": "מסיכום של המשתמש על שיחת טלפון; הצילום שהובטח לא מופיע בעדכונים.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "reported_done"
+      },
+      {
+        "item": "יוסי ברנע – תנאי משלוח",
+        "state": "missing",
+        "missing": "אין במקורות כל מידע על תנאי המשלוח שקבע יוסי ברנע, אם קבע.",
+        "findings": [
+          {
+            "tag": "decision",
+            "who": "ours",
+            "update_id": 5,
+            "quote": "סגרנו שהמובילים מגיעים אליו ב-30.11 בבוקר.",
+            "note": "סיכום שלך של מועד האיסוף; אינו תנאי שהמשאיל קבע.",
+            "verified": true,
+            "effective_tag": "decision",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      },
+      {
+        "item": "יוסי ברנע – תנאי תצוגה",
+        "state": "missing",
+        "missing": "אין במקורות כל מידע על תנאי התצוגה שקבע יוסי ברנע, אם קבע.",
+        "findings": [],
+        "note": null,
+        "model_state": "missing"
+      }
+    ],
+    "injection_warnings": [],
+    "not_assessable": [],
+    "not_read": [],
+    "direction_warnings": [],
+    "meta": {
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "stop_reason": "end_turn",
+      "input_tokens": 4617,
+      "output_tokens": 15723,
+      "seconds": 68.5,
+      "request_id": "req_011ChhCbXHr5gdBT3ktiKPYk"
+    }
+  },
+  "meta": {
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "input_tokens": 4617,
+    "output_tokens": 15723,
+    "seconds": 68.5,
+    "request_id": "req_011ChhCbXHr5gdBT3ktiKPYk"
+  },
+  "cost_usd": 0.00832
+}

@@ -85,6 +85,8 @@ Each topic was run three times, and a topic whose results were not consistent wa
 
 **A real thread:** after the final round the analysis was also tested on one real correspondence, after identifying details were hidden. It is a relatively long thread, in Hebrew and English, in which topics unrelated to the outcome, such as insurance, also came up. Several people from the other side confirmed stages along the way, and only one of them had the authority to give the final approval. The answer key and the input were locked before the runs with a fingerprint (SHA256), so that they cannot be changed after the result is seen. The state was determined correctly in 18 of 18 checks (3 runs). A manual check found that in every run the approval was based on the person with the authority, and all the quotes were verified.
 
+**A preliminary comparison with Haiku 5.5:** the same six topics, 3 runs per topic, with the same prompt. Haiku determined the state correctly in 71 of 87 checks (82%) in the runs that succeeded, and 2 of 18 runs were cut off at the output limit. There were also errors that reported progress that had not happened. The round cost $0.106 (against $1.075 for Sonnet's 24 runs), and the median time per run was 43 seconds against 24. Sonnet stays.
+
 **Limitations of the evaluation:**
 - The key and the prompt were tuned on the same six topics, and the key was corrected for some of the topics after the model's output was seen. A reason was recorded for each correction. So 89% describes the data we worked on, and not necessarily new data.
 - The division into rows is not stable between runs. A rule in the prompt can reduce this, but not eliminate it.

@@ -1,0 +1,22 @@
+{
+  "topic": "topic5",
+  "run": 1,
+  "stamp": "20261204-205800",
+  "today": "2026-11-24",
+  "ok": false,
+  "failure": {
+    "reason": "max_tokens",
+    "detail": ""
+  },
+  "result": null,
+  "meta": {
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "stop_reason": "max_tokens",
+    "input_tokens": 5009,
+    "output_tokens": 16000,
+    "seconds": 66.8,
+    "request_id": "req_011ChhDCDCPfXsYCCm2x5eDX"
+  },
+  "cost_usd": 0.0085
+}

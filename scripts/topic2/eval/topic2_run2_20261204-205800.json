@@ -1,0 +1,165 @@
+{
+  "topic": "topic2",
+  "run": 2,
+  "stamp": "20261204-205800",
+  "today": "2026-11-24",
+  "ok": true,
+  "failure": null,
+  "result": {
+    "items": [
+      {
+        "item": "Kunsthalle Nord – הסכם השאלה חתום על ידי שני הצדדים",
+        "state": "confirmed_in_writing",
+        "missing": "",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 2,
+            "quote": "Please find attached the countersigned loan agreement.",
+            "note": "הקובץ המצורף עצמו לא נבדק; זו הודעה כתובה מהגלריה על קובץ מצורף.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "unclear",
+            "update_id": 3,
+            "quote": "Signed for the Lender: Dr. Erik Holm, Director, Kunsthalle Nord",
+            "note": "נוסח ההסכם המודבק מציג חתימה של המשאיל בתאריך 18.11; החתימה עצמה לא נבדקה בקובץ.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "confirmed_in_writing"
+      },
+      {
+        "item": "Kunsthalle Nord – אישור ביטוח נייל-לנייל לפני משלוח",
+        "state": "missing",
+        "missing": "לא נמצא בעדכונים אישור ביטוח נייל-לנייל על שם Kunsthalle Nord. הגלריה דרשה לקבל אותו לפני המשלוח והאיסוף.",
+        "findings": [
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 2,
+            "quote": "As per clause 9, shipment can only take place after we receive the nail-to-nail insurance certificate naming Kunsthalle Nord as beneficiary.",
+            "note": "תנאי שהגלריה הציבה לפני המשלוח.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 3,
+            "quote": "Shipment shall not take place before the Lender has received the certificate of insurance.",
+            "note": "סעיף 9 בנוסח ההסכם, שמחייב אישור ביטוח לפני משלוח.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      },
+      {
+        "item": "יוסי ברנע – הסכם השאלה חתום (ציור של עמית)",
+        "state": "reported_done",
+        "missing": "צילום ההסכם החתום שהובטח לשלוח ב-23.11 לא נמצא בעדכונים; ההסכם החתום לא התקבל בכתב.",
+        "findings": [
+          {
+            "tag": "commitment",
+            "who": "other",
+            "update_id": 1,
+            "quote": "סגור. תשלחי לי את ההסכם ואחתום",
+            "note": "הבטחה כתובה לחתום לאחר קבלת ההסכם; לא מסר חתימה.",
+            "verified": true,
+            "effective_tag": "commitment",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 5,
+            "quote": "אמר שחתם על ההסכם וישלח לי צילום שלו מחר.",
+            "note": "סיכום של המשתמש משיחת טלפון; לא מסמך כתוב מהצד השני.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "reported_done"
+      },
+      {
+        "item": "גלריה קו – הסכם השאלה חתום (סדרת הצילומים של דנה)",
+        "state": "missing",
+        "missing": "ההסכם החתום לא התקבל. הגלריה עדיין לא סיימה לעבור על ההסכם והעירה על הסעיפים של הקרדיט ואולי גם הביטוח; ההערות טרם נשלחו.",
+        "findings": [
+          {
+            "tag": "reported",
+            "who": "ours",
+            "update_id": 4,
+            "quote": "ושנקבל את ההסכם חתום בימים הקרובים",
+            "note": "סיכום של המשתמש על מה שנועה סיפרה שמיכל אמרה; לא מכתב מהגלריה.",
+            "verified": true,
+            "effective_tag": "reported",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "written",
+            "who": "other",
+            "update_id": 6,
+            "quote": "יש לנו כמה הערות על הסעיף של הקרדיט ואולי גם על הביטוח",
+            "note": "הערות על ההסכם שעדיין לא נשלחו.",
+            "verified": true,
+            "effective_tag": "written",
+            "also_in_earlier": []
+          },
+          {
+            "tag": "commitment",
+            "who": "other",
+            "update_id": 6,
+            "quote": "נשלח לך בהמשך השבוע",
+            "note": "הבטחה לשלוח הערות בהמשך השבוע; לא נשלחו עדיין.",
+            "verified": true,
+            "effective_tag": "commitment",
+            "also_in_earlier": []
+          }
+        ],
+        "note": null,
+        "model_state": "missing"
+      }
+    ],
+    "injection_warnings": [],
+    "not_assessable": [
+      "Kunsthalle Nord – תנאי תצוגה: השמרן שאל אם יידרש מחסום או שמירה בחדר; ההבהרה נשארה פתוחה ולא נמסר תנאי מחייב, לכן לא ניתן להעריך.",
+      "יוסי ברנע – תנאי משלוח ותצוגה: אין עדכון על תנאים כאלה, ולא ברור אם יוסי ברנע הוא המשאיל או שעמית הוא המשאיל. לא ניתן להעריך.",
+      "גלריה קו – תנאי משלוח ותצוגה: אין עדכון על תנאים כאלה. לא ניתן להעריך."
+    ],
+    "not_read": [],
+    "direction_warnings": [],
+    "meta": {
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "stop_reason": "end_turn",
+      "input_tokens": 4601,
+      "output_tokens": 9061,
+      "seconds": 40.5,
+      "request_id": "req_011ChhCga7tx5EdqZW6fR2dt"
+    }
+  },
+  "meta": {
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "input_tokens": 4601,
+    "output_tokens": 9061,
+    "seconds": 40.5,
+    "request_id": "req_011ChhCga7tx5EdqZW6fR2dt"
+  },
+  "cost_usd": 0.00499
+}
