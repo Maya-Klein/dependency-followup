@@ -1,11 +1,13 @@
 import logging
 import os
+import re
 
 from dotenv import load_dotenv
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
 
 from app.core.analysis import strip_direction_controls
+from app.core.deadlines import format_display_date
 from app.storage.db import DEFAULT_DATABASE_URL, get_engine
 
 csrf = CSRFProtect()
@@ -24,9 +26,16 @@ def add_security_headers(response):
     return response
 
 
+# LRM (written with chr() so it stays visible). WhatsApp starts lines with it, and unicode-bidi:
+# plaintext takes a line's direction from its first strong character. RLM stays: it makes a
+# Hebrew line that opens with a Latin word read right to left.
+_LINE_START_LRM = re.compile(f"^{chr(0x200E)}+", re.MULTILINE)
+
+
 def clean_bidi(text):
-    """For display only: text without the characters that reverse its direction. The stored text keeps them."""
-    return strip_direction_controls(text)[0]
+    """For display only: text without the characters that reverse its direction, and without
+    LRM at the start of a line. The stored text keeps them."""
+    return _LINE_START_LRM.sub("", strip_direction_controls(text)[0])
 
 
 DEFAULT_DAILY_LIMIT = 10
@@ -76,6 +85,7 @@ def create_app(database_url=None):
     csrf.init_app(app)
     app.after_request(add_security_headers)
     app.add_template_filter(clean_bidi)
+    app.add_template_filter(format_display_date, "he_date")
 
     from app.web.routes import bp
 

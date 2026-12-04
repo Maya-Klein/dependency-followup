@@ -15,6 +15,9 @@ OVERDUE = "overdue"
 # Not an urgency level: the neutral mark of a closed topic
 CLOSED_LEVEL = "closed"
 
+# How every date is shown on screen (the prompt of the analysis has its own, frozen, format)
+DATE_FORMAT = "%d.%m.%Y"
+
 # A topic's status, set by hand
 OPEN = "open"
 CLOSED = "closed"
@@ -41,6 +44,10 @@ def israel_date(moment):
     if moment.tzinfo is None:
         moment = moment.replace(tzinfo=timezone.utc)
     return moment.astimezone(ISRAEL_TZ).date()
+
+
+def format_display_date(value):
+    return value.strftime(DATE_FORMAT)
 
 
 def days_remaining(due, today):

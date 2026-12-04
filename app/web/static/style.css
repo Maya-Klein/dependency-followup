@@ -39,6 +39,9 @@ label { display: grid; gap: 4px; font-weight: 500; }
 input { font: inherit; min-height: 48px; padding: 0 12px; border: 1px solid var(--field); border-radius: 8px; background: #fff; }
 input:focus { outline: none; border: 2px solid var(--primary); padding: 0 11px; }
 input:user-invalid { border-color: var(--err); }
+/* Narrow screens and zoom: grid columns and fields may shrink below their built-in width, so nothing scrolls sideways */
+.layout, .lists, .updates-section, .add-update, form, label { grid-template-columns: minmax(0, 1fr); }
+label > input, textarea { width: 100%; min-width: 0; }
 button { font: inherit; font-weight: 500; min-height: 48px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; cursor: pointer; }
 button:hover { background: var(--primary-hover); }
 /* Quiet error strip: dark text, a thin red line at the start edge, a very light background */
@@ -115,7 +118,9 @@ button.btn-danger { min-height: 48px; border: 1px solid var(--err); }
 fieldset.radios { display: grid; gap: 0; margin: 0; padding: 0; border: 0; min-width: 0; }
 .radios legend { padding: 0; margin-bottom: 2px; font-weight: 500; }
 .radios label { display: flex; align-items: center; gap: 8px; min-height: 36px; font-weight: 400; }
-.radios input { min-height: 0; width: 20px; height: 20px; padding: 0; accent-color: var(--primary); }
+.radios input { flex: none; min-height: 0; width: 20px; height: 20px; padding: 0; accent-color: var(--primary); }
+/* A radio button draws no border, so the focus ring of the other fields would not show on it */
+.radios input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .updates { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
 .update { display: grid; gap: 6px; padding: 14px 16px; }
 .update + .update { border-top: 1px solid var(--line); }
@@ -193,6 +198,21 @@ p.notice { display: block; }
 .quote { padding-inline-start: 10px; border-inline-start: 2px solid var(--field); white-space: pre-wrap; unicode-bidi: plaintext; }
 .not-assessable { border-color: #F3DFA0; background: #FFFBEA; }
 .not-assessable p { unicode-bidi: plaintext; }
+
+.site-footer { padding: 0 16px 24px; text-align: center; font-size: 14px; }
+.site-footer a { color: var(--muted); }
+/* The accessibility statement */
+.statement h2 { margin: 24px 0 8px; font-size: 18px; font-weight: 600; }
+.statement ul { margin: 0; padding-inline-start: 20px; }
+.statement a { color: inherit; }
+
+/* A phone zoomed to 200%: less padding, so the whole date fits in its field */
+@media (max-width: 240px) {
+  main { padding-inline: 8px; }
+  form { padding: 8px; }
+  input[type="date"] { padding-inline: 2px; }
+  input[type="date"]:focus { padding-inline: 1px; }
+}
 
 @media (min-width: 900px) {
   main { max-width: 68rem; padding-top: 40px; }

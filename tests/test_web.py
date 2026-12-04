@@ -261,7 +261,7 @@ def test_detail_shows_topic(client, app):
     assert "תשובה מהספק" in html
     assert "level-approaching" in html
     assert '<span class="badge">מתקרב</span>' in html
-    assert '<bdi class="due">21/10/2026</bdi>' in html
+    assert '<bdi class="due">21.10.2026</bdi>' in html
     assert '<bdi class="days">בעוד 3 ימים</bdi>' in html
     assert "שורה א\nשורה ב" in html
     assert "עריכת הנושא" in html and "מחיקת הנושא" in html
@@ -511,7 +511,7 @@ def test_each_list_card_has_a_chevron_and_exactly_one_link_to_its_topic(client, 
     first, second = add(app, "ראשון"), add(app, "שני")
 
     html = client.get("/").get_data(as_text=True)
-    cards = html.split('<li class="')[1:]
+    cards = html.split("</main>")[0].split('<li class="')[1:]  # the footer link is not part of a card
 
     assert len(cards) == 2
     for card, topic_id in zip(cards, (first, second)):
@@ -1062,7 +1062,7 @@ def test_closed_topic_past_its_date_is_never_shown_overdue(client, app):
     detail = client.get(f"/topics/{topic_id}").get_data(as_text=True)
     assert "card detail level-closed" in detail
     assert "באיחור" not in detail and "לפני 17 ימים" not in detail
-    assert "01/10/2026" in detail  # the date is still shown
+    assert "01.10.2026" in detail  # the date is still shown
 
 
 def test_closed_topics_come_last_under_their_own_heading(client, app):

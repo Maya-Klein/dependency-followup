@@ -4,7 +4,7 @@
   <div class="analysis-head">
     <div>
       <h2 class="section-title">ניתוח העדכונים</h2>
-      {% if analysis %}<p class="analysed-on">נותח ב-<bdi>{{ analysis.analysed_on.strftime('%d.%m.%Y') }}</bdi></p>{% endif %}
+      {% if analysis %}<p class="analysed-on">נותח ב-<bdi>{{ analysis.analysed_on|he_date }}</bdi></p>{% endif %}
     </div>
     <div class="analysis-actions">
       {# Secondary: opens the add-update form (server-side, ?add=1), also on a closed topic and with no updates #}
@@ -35,26 +35,26 @@
 
   {% for w in analysis.injection_warnings %}
   <div class="notice warning">
-    <p>{% if w.source %}בעדכון מ-<bdi>{{ w.source.entry_date.strftime('%d.%m.%Y') }}</bdi>{% else %}באחד העדכונים{% endif %} יש טקסט שנראה כמו הוראה למערכת. הוא לא בוצע.</p>
+    <p>{% if w.source %}בעדכון מ-<bdi>{{ w.source.entry_date|he_date }}</bdi>{% else %}באחד העדכונים{% endif %} יש טקסט שנראה כמו הוראה למערכת. הוא לא בוצע.</p>
     {% if not w.verified %}<span class="unverified">לא אומת</span>{% endif %}
     <details>
       <summary>הציטוט</summary>
       <blockquote class="quote">{{ w.quote|clean_bidi }}</blockquote>
     </details>
-    {% if w.source %}<a class="to-update" href="#update-{{ w.source.id }}">לעדכון</a>{% endif %}
+    {% if w.source %}<a class="to-update" href="#update-{{ w.source.id }}" aria-label="לעדכון מ-{{ w.source.entry_date|he_date }}">לעדכון</a>{% endif %}
   </div>
   {% endfor %}
 
   {% for u in analysis.direction_updates %}
   <div class="notice warning">
-    <p>בעדכון מ-<bdi>{{ u.entry_date.strftime('%d.%m.%Y') }}</bdi> היו תווים נסתרים שמשנים את סדר הטקסט. הם הוסרו מהניתוח ומהתצוגה, ולכן מספרים או מילים עשויים להיראות אחרת מאשר בהודעה המקורית.</p>
-    <a class="to-update" href="#update-{{ u.id }}">לעדכון</a>
+    <p>בעדכון מ-<bdi>{{ u.entry_date|he_date }}</bdi> היו תווים נסתרים שמשנים את סדר הטקסט. הם הוסרו מהניתוח ומהתצוגה, ולכן מספרים או מילים עשויים להיראות אחרת מאשר בהודעה המקורית.</p>
+    <a class="to-update" href="#update-{{ u.id }}" aria-label="לעדכון מ-{{ u.entry_date|he_date }}">לעדכון</a>
   </div>
   {% endfor %}
 
   {% if analysis.not_read %}
   <p class="notice warning">העדכונים מהתאריכים האלה לא נכללו בניתוח, כי היקף העדכונים חורג מהאורך המרבי לניתוח:
-    {% for u in analysis.not_read %}<a class="to-update" href="#update-{{ u.id }}"><bdi>{{ u.entry_date.strftime('%d.%m.%Y') }}</bdi></a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    {% for u in analysis.not_read %}<a class="to-update" href="#update-{{ u.id }}"><bdi>{{ u.entry_date|he_date }}</bdi></a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
   {% endif %}
 
   <ul class="rows">
@@ -83,11 +83,11 @@
               <span class="tag">{{ TAG_LABELS[f.effective_tag] }}</span>
               <span class="who">{{ WHO_LABELS[f.who] }}</span>
               {% if f.source %}
-              <bdi>{{ f.source.entry_date.strftime('%d.%m.%Y') }}</bdi>
+              <bdi>{{ f.source.entry_date|he_date }}</bdi>
               {% if f.source.kind == USER_SUMMARY %}<span class="update-kind">סיכום</span>{% endif %}
               {% endif %}
               {% if not f.verified %}<span class="unverified">לא אומת</span>{% endif %}
-              {% if f.source %}<a class="to-update" href="#update-{{ f.source.id }}">לעדכון</a>{% endif %}
+              {% if f.source %}<a class="to-update" href="#update-{{ f.source.id }}" aria-label="לעדכון מ-{{ f.source.entry_date|he_date }}">לעדכון</a>{% endif %}
             </div>
             <blockquote class="quote">{{ f.quote|clean_bidi }}</blockquote>
             {% if f.note %}<p class="finding-note">{{ f.note|clean_bidi }}</p>{% endif %}

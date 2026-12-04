@@ -326,6 +326,11 @@ def index():
     return _render_index()
 
 
+@bp.get("/accessibility")
+def accessibility():
+    return render_template("accessibility.html", issues_url=f"{REPO_URL}/issues")
+
+
 @bp.post("/")
 def create():
     form, due_date, error = _read_form()
