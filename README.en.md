@@ -6,17 +6,37 @@ Repository name: Dependency Follow-up Assistant. The product's Hebrew name, show
 
 A tool for project managers who are waiting on results from other parties: suppliers, professionals, team members or external bodies. For example an approval, a document, a signed contract or an answer.
 
-Updates and correspondence accumulate over time, and it is not always clear from them what was actually received, what was only promised and what is still missing. A report that a topic is "being handled" can hide a gap. If the gap is discovered close to the deadline, it may be too late to act, and the delay can damage the project schedule. The difficulty grows in large projects, when managing several projects at once, and in periods of heavy load and time pressure.
+Updates and correspondence accumulate over time, and it is not always clear what was received and done in practice, what was only promised and what is still missing. A report that a topic is "being handled" can hide a gap. If the gap is discovered close to the deadline, it may be too late to act, and the delay can damage the project schedule. The difficulty grows in large projects, when managing several projects at once, and in periods of heavy load and time pressure. The tool tells these states apart.
 
 Users define for each topic the required outcome and the date by which it must arrive, and add updates along the way: pasted correspondence or summaries of conversations. The tool computes how much time remains and marks the urgency with a colour. An AI analysis reads all of a topic's updates together, and distinguishes between what the other side confirmed in writing and a report, a promise or "being handled". For each component of the outcome it sets one of five states: confirmed in writing, done per report, missing, no longer required, or decided to proceed without full confirmation. Every determination rests on a quote from the updates, and the code checks that the quote really exists.
 
 A web app in Hebrew (right to left), suited to mobile and desktop. Python, Flask, SQLite. The analysis is connected to the topic page: an "analyse" button on the site, and a saved analysis shown on the topic page.
+
+> **Try it in two minutes**
+> - Open the site and then the topic "הובלה" (Transport), or one of the other four topics "הסכמי השאלה" (Loan agreements), "קטלוג" (Catalogue), "חלל ותוכניות הצבה" (Space and installation plans) and "אישור בטיחות" (Safety approval): they have a ready-made analysis, with a row for each part of the required outcome, a state and quotes.
+> - The topic "זכויות יוצרים בקטלוג" (Copyright in the catalogue) has no analysis, so you can click "נתח את הנושא" (analyse the topic). It is a paid call, and the quota on the site is 3 a day for all visitors. The analysis takes up to two and a half minutes.
+> - All the data on the site is invented sample data, and it is reset on every deployment. There is no password login, so do not enter real information.
 
 <img src="docs/screenshots/list-mobile.png" width="240" alt="Topic list on mobile"> <img src="docs/screenshots/detail-mobile.png" width="240" alt="Topic details with update history and analysis on mobile">
 
 ## What the tool does and does not do
 
 **Does:**
+- Saves topics: a required outcome and a deadline, with a detail page, editing and deletion.
+- Computes in code how many days remain and marks each topic with a colour, in one of five urgency levels.
+- Keeps a dated update history for each topic: pasted correspondence or a summary of a conversation. An update is never edited, and one entered by mistake can be deleted.
+- Analyses all the updates together with AI: for each part of the required outcome it sets one of five states and what is missing, and shows quotes.
+- Checks in code what the model determined: the quote exists in the update it is taken from, and a summary written by the users does not count as approval from the other side. An instruction hidden in the correspondence is not carried out, and is shown as a warning.
+- Closes and reopens a topic, and notes what depends on it.
+
+**Does not:** compute the effect of a topic on other tasks. The milestone is a text field, not an entity with its own date.
+
+**Decided against:** a password login for the deployed site (1.12). In its place there is a daily quota of analysis calls (see "Deployment"), and the data on the site is invented.
+
+Ideas outside the MVP, such as a direct connection to email, multiple users or calculation by working days, are collected in the "בהמשך" (later) section of [`docs/plan.md`](docs/plan.md) (in Hebrew).
+
+## Capabilities in detail
+
 - Saves topics: a title, a required outcome and a deadline. A topic can be edited, and deleted after a confirmation page.
 - Computes in code how many days remain (calendar days, Israel time), and marks each topic with one of five urgency levels, with a colour and a label. "היום" (today) and "באיחור" (overdue) stand out more, with a coloured background on the card.
 - Shows the topics in a list sorted by deadline, with a detail page for each topic.
@@ -26,12 +46,6 @@ A web app in Hebrew (right to left), suited to mobile and desktop. Python, Flask
 - Keeps a dated update history for each topic, of two kinds: correspondence pasted from an email or WhatsApp (up to 200,000 characters), or a summary of a conversation, meeting or phone call (up to 5,000), so that what was said out loud also enters the picture. An update is never overwritten or edited. An update entered by mistake can be deleted, after a confirmation.
 - Analyses all of a topic's updates with AI: it breaks the required outcome down into the parts needed for it to be complete, and sets for each part a state and what is still missing in it, based on quotes from the updates. The analysis starts with a click on "נתח את הנושא" (analyse the topic; "נתח שוב", analyse again, after the first analysis), is saved, and is shown on the topic page: a row for each part of the required outcome, with the state, what is missing, and the quotes it rests on (every row is closed by default, and each quote links to the update it comes from). Parts that cannot be assessed from the updates are shown in a separate block, "לא ניתן להעריך" (cannot be assessed), and are counted in the summary line, but are not a state. If the topic or the updates changed after the analysis, a notice is shown that the analysis was made before the latest changes and may be out of date (in code and docs: "old analysis", `is_stale`).
 - Treats pasted correspondence as information and not as instructions. An instruction that appears inside an update is not carried out, and is shown as a warning.
-
-**Does not:** compute the effect of a topic on other tasks. The milestone is a text field, not an entity with its own date.
-
-**Decided against:** a password login for the deployed site (1.12). In its place there is a daily quota of analysis calls (see "Deployment"), and the data on the site is invented.
-
-Ideas outside the MVP, such as a direct connection to email, multiple users or calculation by working days, are collected in the "בהמשך" (later) section of [`docs/plan.md`](docs/plan.md) (in Hebrew).
 
 ## The role of the language model
 
